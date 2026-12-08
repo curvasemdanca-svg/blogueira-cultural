@@ -2915,6 +2915,27 @@
           function rotuloAtual() {
             return wrapEl && wrapEl.getAttribute("data-modo") === "arda" ? "Enviar pra ARDA" : "Enviar proposta";
           }
+          /* Limpa o formulário de propostas pra ele sempre abrir em
+             branco: apaga os campos, esconde a confirmação de um
+             envio anterior, mostra a área do formulário de novo,
+             reabilita o botão de enviar com o rótulo do modo atual
+             e, no modo ARDA, reaplica o assunto fixo (o reset limpa
+             o campo). Exposta em window.__resetarPropostaLeve pros
+             outros blocos chamarem a cada abertura do formulário
+             (CTA do Trabalhe comigo e botão "Falar com a ARDA"). */
+          function resetarPropostaLeve() {
+            form.reset();
+            if (erro) erro.classList.remove("on");
+            sucesso.classList.remove("on");
+            area.style.display = "";
+            btn.disabled = false;
+            btn.textContent = rotuloAtual();
+            if (wrapEl && wrapEl.getAttribute("data-modo") === "arda") {
+              var assuntoReset = document.getElementById("p-assunto");
+              if (assuntoReset) assuntoReset.value = "Projeto pra ARDA";
+            }
+          }
+          window.__resetarPropostaLeve = resetarPropostaLeve;
           form.addEventListener("submit", function (evt) {
             evt.preventDefault();
             if (!form.checkValidity()) { form.reportValidity(); return; }
@@ -2941,17 +2962,7 @@
             });
           });
           document.getElementById("btn-outra-proposta-leve").addEventListener("click", function () {
-            form.reset();
-            /* ao reabrir pra outra mensagem, o modo ARDA reaplica o
-               assunto fixo (o reset limpou o campo oculto) */
-            if (wrapEl && wrapEl.getAttribute("data-modo") === "arda") {
-              var assuntoReset = document.getElementById("p-assunto");
-              if (assuntoReset) assuntoReset.value = "Projeto pra ARDA";
-            }
-            sucesso.classList.remove("on");
-            area.style.display = "";
-            btn.disabled = false;
-            btn.textContent = rotuloAtual();
+            resetarPropostaLeve();
             area.scrollIntoView({ block: "start", behavior: "smooth" });
           });
         })();
@@ -3547,6 +3558,12 @@
           el = document.getElementById("sucesso-proposta-titulo"); if (el) el.textContent = t.sucessoTitulo;
           el = document.getElementById("sucesso-proposta-texto"); if (el) el.textContent = t.sucessoTexto;
           el = document.getElementById("btn-outra-proposta-leve"); if (el) el.textContent = t.outra;
+          /* Trocar de modo é (re)abrir o formulário: ele volta em
+             branco, sem herdar a confirmação nem os campos de um
+             envio anterior na mesma visita. O reset roda DEPOIS de
+             data-modo atualizado, pra reaplicar o assunto fixo da
+             ARDA e o rótulo certo do botão de enviar. */
+          if (window.__resetarPropostaLeve) window.__resetarPropostaLeve();
         }
         window.__aplicarModoProposta = aplicarModoProposta;
 
@@ -3633,7 +3650,13 @@
             return;
           }
           var p = e.target && e.target.closest ? e.target.closest("[data-revelar-proposta]") : null;
-          if (p) { rolarEFocar(revelar("form-proposta-wrap"), "p-nome"); }
+          if (p) {
+            /* Abrir pelo botão de propostas é sempre abrir em branco,
+               no modo vigente (Blogueira ou ARDA): nada de herdar a
+               confirmação de um envio anterior na mesma visita. */
+            if (window.__resetarPropostaLeve) window.__resetarPropostaLeve();
+            rolarEFocar(revelar("form-proposta-wrap"), "p-nome");
+          }
         });
         if ((location.hash || "") === "#divulgar") revelar("form-evento-wrap");
         window.addEventListener("hashchange", function () {
