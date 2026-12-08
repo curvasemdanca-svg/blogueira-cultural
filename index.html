@@ -1678,7 +1678,7 @@
         <a href="#quem-e">Quem é</a>
         <a href="#numeros">Números</a>
         <a href="#formato">Formato</a>
-        <a class="nav-cta" href="#divulgar" data-revelar-evento>Enviar meu evento</a>
+        <a class="nav-cta" href="#divulgar" data-revelar-evento data-porta-topo="enviar-evento">Enviar meu evento</a>
       </nav>
 
       <!-- AS TRÊS PORTAS — navegação principal, sticky no topo:
@@ -1714,7 +1714,7 @@
             <span>Conteúdo autoral e independente</span>
           </div>
           <div class="hero-actions">
-            <a class="btn btn-solid" href="#agenda">Agenda da semana</a>
+            <a class="btn btn-solid" href="#agenda" data-porta-topo="agenda">Agenda da semana</a>
           </div>
         </div>
         <div class="hero-agenda">
@@ -1804,7 +1804,7 @@
           <h2>Bora divulgar <em>o teu espetáculo?</em></h2>
           <p>Me chama que eu conto a tua história pra cena: 70,9% de quem assiste é de Porto Alegre, e o conteúdo chega também em quem ainda nem segue o perfil.</p>
           <div class="acoes">
-            <a class="btn btn-solid" href="#divulgar" data-revelar-evento>Preencher o formulário</a>
+            <a class="btn btn-solid" href="#divulgar" data-revelar-evento data-porta-topo="enviar-evento">Preencher o formulário</a>
             <a class="btn btn-ghost" href="https://www.instagram.com/blogueiracultural/" target="_blank" rel="noopener">Chamar no Instagram</a>
           </div>
         </div>
@@ -3135,7 +3135,9 @@
     <script>
       /* ============================================================
          ABAS AGENDA / ENVIAR MEU EVENTO / MÍDIA KIT — a troca
-         acontece na própria página, sem recarregar. #midia-kit e
+         acontece na própria página, sem recarregar. Trocar de
+         porta pelas abas leva SEMPRE pro topo, pro início da
+         porta nova. #midia-kit e
          #enviar-evento abrem direto na aba correspondente e
          qualquer âncora (#agenda, #numeros…) troca pra aba da
          seção e rola até ela. As métricas carregam no carregamento
@@ -3209,10 +3211,39 @@
           return nome;
         }
 
+        /* a porta aberta agora: a que não está escondida */
+        function portaAtiva() {
+          var ativa = "agenda";
+          Object.keys(paineis).forEach(function (k) { if (!paineis[k].hidden) ativa = k; });
+          return ativa;
+        }
+
         function rolarPara(el) {
           requestAnimationFrame(function () {
             el.scrollIntoView({ behavior: comportamento(), block: "start" });
           });
+        }
+
+        /* TROCA DE PORTA COMEÇA SEMPRE DO TOPO: a rolagem vai
+           direto pro 0 com window.scrollTo — nunca scrollIntoView
+           na barrinha das abas, porque ela é sticky: presa no topo
+           da tela, o navegador entende que ela já está no lugar e
+           não rola nada, e a página nova abria no meio ou no fim
+           (era esse o bug). O salto é seco, sem rolagem suave:
+           desligando o scroll-behavior só nesse instante, nada
+           interrompe nem desvia o caminho até o topo. E repete no
+           próximo quadro, pra cancelar qualquer rolagem suave que
+           outro tratador do mesmo clique tenha começado. */
+        function rolarParaTopo() {
+          var raiz = document.documentElement;
+          var anterior = raiz.style.scrollBehavior;
+          function pular() {
+            raiz.style.scrollBehavior = "auto";
+            window.scrollTo(0, 0);
+            raiz.style.scrollBehavior = anterior;
+          }
+          pular();
+          requestAnimationFrame(pular);
         }
 
         botoes.forEach(function (b) {
@@ -3222,7 +3253,7 @@
             try {
               history.replaceState(null, "", nome === "agenda" ? location.pathname + location.search : "#" + nome);
             } catch (e) { /* iframe sem permissão de histórico: a aba troca do mesmo jeito */ }
-            rolarPara(abasEl);
+            rolarParaTopo();
           });
         });
         /* setas do teclado alternam entre as abas */
@@ -3237,7 +3268,19 @@
         });
 
         /* âncoras da página (menu do topo, botões do herói, CTAs):
-           se a seção mora na outra aba, troca a aba e rola até ela */
+           a troca de porta abre SEMPRE no topo da porta nova, que
+           nem as abas — não é só nas abas:
+           · link com data-porta-topo é botão de PORTA (o "Enviar
+             meu evento" do cabeçalho, o "Agenda da semana" do
+             herói e o "Preencher o formulário" do contato): troca
+             a porta e abre no TOPO dela;
+           · qualquer outro link que TROCA de porta (a seção mora
+             noutra aba, tipo os itens do menu do topo) também abre
+             a porta nova pelo topo; a rolagem até a seção só
+             acontece quando o link mora na porta já aberta.
+           Exceção: o "Falar com a ARDA" (#proposta), que além de
+           trocar de porta revela o formulário de propostas — esse
+           segue rolando até o formulário revelado. */
         document.addEventListener("click", function (e) {
           var alvo = e.target;
           var a = alvo && alvo.closest ? alvo.closest('a[href^="#"]') : null;
@@ -3247,9 +3290,21 @@
           var secao = document.getElementById(id);
           if (!secao) return;
           e.preventDefault();
-          ativarAba(painelDe(secao) || "agenda");
+          var marcada = a.getAttribute("data-porta-topo");
+          if (marcada && paineis[marcada]) {
+            ativarAba(marcada);
+            try {
+              history.replaceState(null, "", marcada === "agenda" ? location.pathname + location.search : "#" + marcada);
+            } catch (err) { /* iframe sem permissão de histórico: a porta troca do mesmo jeito */ }
+            rolarParaTopo();
+            return;
+          }
+          var destino = painelDe(secao) || "agenda";
+          var trocou = destino !== portaAtiva();
+          ativarAba(destino);
           try { history.pushState(null, "", "#" + id); } catch (err) {}
-          rolarPara(secao);
+          if (trocou && a.id !== "btn-falar-arda") rolarParaTopo();
+          else rolarPara(secao);
         });
 
         function tratarHash() {
@@ -3257,7 +3312,7 @@
           if (!h) return;
           if (h === "midia-kit") {
             ativarAba("midia-kit");
-            rolarPara(abasEl);
+            rolarParaTopo();
             return;
           }
           /* #divulgar era o endereço do formulário antigo: cai na
@@ -3392,7 +3447,10 @@
          ele (vale pros botões desta aba e pros links #divulgar das
          outras abas, que trocam de aba pelo tratador global antes);
          [data-revelar-proposta] faz o mesmo com o de proposta.
-         Abrir a página já com #divulgar também revela o formulário. */
+         Abrir a página já com #divulgar também revela o formulário.
+         Nos links #divulgar que são botão de porta (data-porta-topo)
+         o formulário só abre revelado, sem rolar até ele: a troca
+         de porta abre no topo dela, pelo tratador das abas. */
       (function () {
         "use strict";
         var reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3414,7 +3472,16 @@
         }
         document.addEventListener("click", function (e) {
           var t = e.target && e.target.closest ? e.target.closest("[data-revelar-evento]") : null;
-          if (t) { rolarEFocar(revelar("form-evento-wrap"), "f-responsavel"); return; }
+          if (t) {
+            var wEv = revelar("form-evento-wrap");
+            /* botão de PORTA (data-porta-topo: o "Enviar meu evento"
+               do cabeçalho e o "Preencher o formulário" do contato):
+               o formulário abre revelado, mas SEM rolar até ele —
+               quem clicou troca de porta e abre no topo dela, pelo
+               tratador das abas */
+            if (!t.hasAttribute("data-porta-topo")) rolarEFocar(wEv, "f-responsavel");
+            return;
+          }
           var p = e.target && e.target.closest ? e.target.closest("[data-revelar-proposta]") : null;
           if (p) { rolarEFocar(revelar("form-proposta-wrap"), "p-nome"); }
         });
