@@ -735,6 +735,41 @@
       .link-oficial:hover { background: var(--verde-2); }
       @media (prefers-color-scheme: dark) { .link-oficial { background: var(--areia); color: var(--preto); } }
       .vazio { border: 1.5px dashed var(--line); border-radius: 14px; padding: 26px 20px; text-align: center; color: var(--ink-soft); font-weight: 600; }
+      /* ---------- dias e eventos que já passaram ---------- */
+      /* selo "já passou": pílula neutra e apagadinha, no cabeçalho do
+         dia encerrado e no cartão do evento de hoje que já acabou */
+      .selo-passou {
+        display: inline-flex; align-items: center; flex: none;
+        font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+        background: var(--surface-2); color: var(--ink-soft);
+        border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+      }
+      /* dia encerrado: o cabeçalho segue visível, um tantinho apagado,
+         e os cartões começam recolhidos — nada some da página */
+      .dia--passado .cal, .dia--passado .dia-head .data { opacity: .72; }
+      .dia--passado .dia-titulo { opacity: .78; }
+      .dia .cards[hidden] { display: none !important; }
+      /* botão de expandir/recolher o dia que já passou */
+      .dia-toggle {
+        margin-left: auto; font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer;
+        min-height: 40px; padding: 8px 14px; border-radius: 999px;
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+        display: inline-flex; align-items: center; gap: 9px; white-space: nowrap;
+      }
+      .dia-toggle:hover { border-color: var(--verde-folha); }
+      .dia-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .dia-toggle-seta {
+        width: 8px; height: 8px; flex: none;
+        border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+        transform: rotate(45deg) translate(-1px, -1px);
+        transition: transform .18s ease;
+      }
+      .dia-toggle[aria-expanded="true"] .dia-toggle-seta { transform: rotate(-135deg) translate(-1px, -1px); }
+      /* evento que já passou (no dia de hoje, ou num dia encerrado
+         expandido): cartão mais apagado, título e horário riscados */
+      .card--passou { opacity: .62; }
+      .card--passou h3 { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+      .card--passou .hora { text-decoration: line-through; }
       @media (max-width: 480px) {
         .card { padding: 14px 15px; }
         .card h3 { font-size: 1rem; }
@@ -1665,6 +1700,8 @@
         .painel[hidden] { display: block !important; }
         .hero[hidden] { display: block !important; }
         .form-revelavel[hidden] { display: block !important; }
+        /* na impressão os dias recolhidos saem abertos, com tudo */
+        .dia .cards[hidden] { display: grid !important; }
         body { background: #fff; }
         section { margin-top: 34px; }
       }
@@ -2374,6 +2411,11 @@
         var contagemEl = document.getElementById("agenda-contagem");
         var freshEl = document.getElementById("agenda-fresh");
         var filtrosEl = document.getElementById("filtros");
+        /* estado de expandir/recolher de cada dia da agenda, por
+           chave "data|dia": nasce do padrão (dia encerrado recolhido,
+           hoje e próximos abertos) e guarda o toque da pessoa pra
+           não se perder quando o filtro troca e a lista redesenha */
+        var estadoDias = {};
 
         function formatarDataBR(d) {
           function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -2406,6 +2448,74 @@
         function ehLivre(entrada) {
           var e = (entrada || "").toLowerCase();
           return e.indexOf("gratuit") === 0 || e.indexOf("entrada livre") === 0 || e.indexOf("área gratuita") === 0 || e.indexOf("area gratuita") === 0;
+        }
+
+        /* ---------- o que já passou (fuso de Porto Alegre) ---------- */
+        /* "hoje" e "agora" sempre no fuso America/Sao_Paulo, nunca
+           no fuso de quem abriu a página */
+        function agoraPortoAlegre() {
+          try {
+            var partes = new Intl.DateTimeFormat("en-US", {
+              timeZone: "America/Sao_Paulo",
+              year: "numeric", month: "2-digit", day: "2-digit",
+              hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+            }).formatToParts(new Date());
+            var mapa = {};
+            partes.forEach(function (p) { mapa[p.type] = p.value; });
+            return {
+              ano: parseInt(mapa.year, 10), mes: parseInt(mapa.month, 10), dia: parseInt(mapa.day, 10),
+              minutos: (parseInt(mapa.hour, 10) % 24) * 60 + parseInt(mapa.minute, 10)
+            };
+          } catch (e) {
+            var d = new Date();
+            return { ano: d.getFullYear(), mes: d.getMonth() + 1, dia: d.getDate(), minutos: d.getHours() * 60 + d.getMinutes() };
+          }
+        }
+        function numeroData(ano, mes, dia) { return ano * 10000 + mes * 100 + dia; }
+        /* lê a data do grupo — "07/12", "07 a 13/12" ou "07/12 a
+           13/12" — e devolve o intervalo numérico início/fim no ano
+           corrente de Porto Alegre (com a virada dez→jan ajustada);
+           formato desconhecido devolve null e o dia abre normal */
+        function intervaloDoDia(dataStr, agora) {
+          var s = String(dataStr || "").trim();
+          function anoPara(mes) {
+            if (agora.mes === 12 && mes === 1) return agora.ano + 1;
+            if (agora.mes === 1 && mes === 12) return agora.ano - 1;
+            return agora.ano;
+          }
+          var m = s.match(/(\d{1,2})(?:\s*\/\s*(\d{1,2}))?\s+a\s+(\d{1,2})\s*\/\s*(\d{1,2})/);
+          if (m) {
+            var dIni = parseInt(m[1], 10), mIni = m[2] ? parseInt(m[2], 10) : parseInt(m[4], 10);
+            var dFim = parseInt(m[3], 10), mFim = parseInt(m[4], 10);
+            var aIni = anoPara(mIni), aFim = anoPara(mFim);
+            if (numeroData(aFim, mFim, dFim) < numeroData(aIni, mIni, dIni)) aFim = aIni + 1;
+            return { inicio: numeroData(aIni, mIni, dIni), fim: numeroData(aFim, mFim, dFim) };
+          }
+          m = s.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+          if (m) {
+            var n = numeroData(anoPara(parseInt(m[2], 10)), parseInt(m[2], 10), parseInt(m[1], 10));
+            return { inicio: n, fim: n };
+          }
+          return null;
+        }
+        /* último horário citado no campo Horário, em minutos: numa
+           faixa ("17h às 23h") é o fim, numa lista de sessões
+           ("15h, 17h e 19h") é a última sessão, num horário só é
+           ele mesmo. Sem horário legível, devolve null e o cartão
+           de hoje nunca é marcado como passado */
+        function ultimoHorarioMin(horario) {
+          var s = String(horario || "");
+          var re = /(\d{1,2})\s*h(?:\s*([0-5]\d))?|(\d{1,2}):([0-5]\d)/g;
+          var m, ultimo = null;
+          while ((m = re.exec(s)) !== null) {
+            var hh, mm;
+            if (m[1] !== undefined) { hh = parseInt(m[1], 10); mm = m[2] ? parseInt(m[2], 10) : 0; }
+            else { hh = parseInt(m[3], 10); mm = parseInt(m[4], 10); }
+            if (hh > 23) continue;
+            var total = hh * 60 + mm;
+            if (ultimo === null || total > ultimo) ultimo = total;
+          }
+          return ultimo;
         }
 
         function renderFiltros() {
@@ -2523,9 +2633,20 @@
             }
             porChave[chave].itens.push(ev);
           });
+          var agora = agoraPortoAlegre();
+          var hojeNum = numeroData(agora.ano, agora.mes, agora.dia);
           var html = "";
           grupos.forEach(function (g) {
             var cal = calendarioDe(g.data);
+            /* dia encerrado: a data (ou o fim do intervalo) é anterior
+               a hoje em Porto Alegre — ele nasce RECOLHIDO, com o selo
+               "já passou" no cabeçalho e o botão pra expandir; hoje e
+               os próximos dias nascem abertos, como sempre */
+            var intervalo = intervaloDoDia(g.data, agora);
+            var diaPassado = !!intervalo && intervalo.fim < hojeNum;
+            var diaHoje = !!intervalo && intervalo.inicio === hojeNum && intervalo.fim === hojeNum;
+            var chaveGrupo = (g.data || "") + "|" + (g.dia || "");
+            var expandido = Object.prototype.hasOwnProperty.call(estadoDias, chaveGrupo) ? estadoDias[chaveGrupo] : !diaPassado;
             var cabeca;
             if (cal) {
               cabeca = '<span class="cal" aria-hidden="true"><span class="cal-mes">' + cal.mes + '</span>' +
@@ -2537,7 +2658,13 @@
               cabeca = '<span class="data">' + esc(g.data) + '</span>' +
                 (g.dia ? '<span class="semana">' + esc(g.dia) + '</span>' : '');
             }
-            html += '<div class="dia"><div class="dia-head">' + cabeca + '</div><div class="cards">';
+            if (diaPassado) {
+              cabeca += '<span class="selo-passou">Já passou</span>' +
+                '<button type="button" class="dia-toggle" data-dia-toggle="' + esc(chaveGrupo) + '" aria-expanded="' + (expandido ? 'true' : 'false') + '">' +
+                '<span class="dia-toggle-texto">' + (expandido ? 'Recolher' : 'Ver eventos') + '</span>' +
+                '<span class="dia-toggle-seta" aria-hidden="true"></span></button>';
+            }
+            html += '<div class="dia' + (diaPassado ? ' dia--passado' : '') + '"><div class="dia-head">' + cabeca + '</div><div class="cards"' + (expandido ? '' : ' hidden') + '>';
             g.itens.forEach(function (ev) {
               /* a etiquetinha da categoria é o próprio filtro: se a
                  categoria dela é a que tá filtrando, ela entra acesa
@@ -2548,7 +2675,13 @@
                  texto corre na coluna .card-corpo ao lado dela; sem
                  cartaz, o cartão segue exatamente como sempre foi */
               var cartaz = cartazDe(ev);
-              html += '<article class="card ' + classeCategoria(ev.categoria) + (cartaz ? ' card--foto' : '') + '">' +
+              /* cartão "já passou": num dia encerrado, todos; no dia
+                 de hoje, só os cujo último horário já ficou pra trás
+                 (fuso de Porto Alegre) — riscado, com selo e apagado,
+                 mas visível na lista */
+              var ultimoMin = ultimoHorarioMin(ev.horario);
+              var passou = diaPassado || (diaHoje && ultimoMin !== null && ultimoMin < agora.minutos);
+              html += '<article class="card ' + classeCategoria(ev.categoria) + (cartaz ? ' card--foto' : '') + (passou ? ' card--passou' : '') + '">' +
                 (cartaz ? '<img class="card-foto" src="' + cartaz + '" alt="Cartaz de ' + esc(semTravessao(ev.evento)) + '" loading="lazy" /><div class="card-corpo">' : '') +
                 '<div class="card-top">' +
                 (ev.horario ? '<span class="hora">' + esc(semTravessao(ev.horario)) + '</span>' : '') +
@@ -2556,6 +2689,7 @@
                 '</div><h3>' + esc(semTravessao(ev.evento)) + '</h3>' +
                 (ev.local ? '<p class="local" style="margin:0">' + pinSVG + '<span>' + esc(semTravessao(ev.local)) + '</span></p>' : '') +
                 '<div class="card-foot">' +
+                (passou ? '<span class="selo-passou">Já passou</span>' : '') +
                 (ev.entrada ? '<span class="entrada' + (ehLivre(ev.entrada) ? ' livre' : '') + '">' + esc(ev.entrada) + '</span>' : '') +
                 (ev.fonte && /^https?:\/\//i.test(ev.fonte) ? '<a class="fonte" href="' + esc(ev.fonte) + '" target="_blank" rel="noopener">Fonte do evento</a>' : '') +
                 (ev.link && /^https?:\/\//i.test(ev.link) ? '<a class="link-oficial" href="' + esc(ev.link) + '" target="_blank" rel="noopener">Mais informações ↗</a>' : '') +
@@ -2639,6 +2773,22 @@
            filtros) limpa o filtro — e a etiquetinha acende/apaga
            junto, na cor cheia da categoria */
         listaEl.addEventListener("click", function (e) {
+          /* expandir/recolher um dia que já passou: mexe só naquele
+             dia, sem redesenhar a lista, e guarda o estado pra ele
+             sobreviver à troca de filtro */
+          var botaoDia = e.target && e.target.closest ? e.target.closest("[data-dia-toggle]") : null;
+          if (botaoDia) {
+            var chaveDia = botaoDia.getAttribute("data-dia-toggle") || "";
+            var novoExpandido = botaoDia.getAttribute("aria-expanded") !== "true";
+            estadoDias[chaveDia] = novoExpandido;
+            botaoDia.setAttribute("aria-expanded", novoExpandido ? "true" : "false");
+            var textoDia = botaoDia.querySelector(".dia-toggle-texto");
+            if (textoDia) textoDia.textContent = novoExpandido ? "Recolher" : "Ver eventos";
+            var diaElToggle = botaoDia.closest(".dia");
+            var cardsDia = diaElToggle ? diaElToggle.querySelector(".cards") : null;
+            if (cardsDia) cardsDia.hidden = !novoExpandido;
+            return;
+          }
           var alvo = e.target && e.target.closest ? e.target.closest("[data-cat-filtro]") : null;
           if (!alvo) return;
           var cat = (alvo.getAttribute("data-cat-filtro") || "").trim();
