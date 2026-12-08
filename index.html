@@ -779,6 +779,20 @@
       .card--passou { opacity: .62; }
       .card--passou h3 { text-decoration: line-through; text-decoration-thickness: 1.5px; }
       .card--passou .hora { text-decoration: line-through; }
+      /* ---------- meses inteiros que já fecharam ---------- */
+      /* os dias passados de um mês encerrado se agrupam num bloco
+         único do mês, no fim da agenda: cabeçalho com o nome do mês,
+         recolhido e expansível; dentro, os dias dele seguem
+         recolhidos um a um, como os dias passados do mês corrente */
+      .mes-passado { margin: 42px 0 30px; border-top: 2px solid var(--line); padding-top: 20px; }
+      .mes-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+      .mes-nome {
+        font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 1.55rem; line-height: 1; letter-spacing: .03em;
+        text-transform: uppercase; color: var(--ink-soft);
+      }
+      .mes-dias { margin-top: 24px; }
+      .mes-dias[hidden] { display: none !important; }
+      .mes-dias .dia:last-child { margin-bottom: 6px; }
       @media (max-width: 480px) {
         .card { padding: 14px 15px; }
         .card h3 { font-size: 1rem; }
@@ -2425,6 +2439,10 @@
            hoje e próximos abertos) e guarda o toque da pessoa pra
            não se perder quando o filtro troca e a lista redesenha */
         var estadoDias = {};
+        /* estado aberto/recolhido dos blocos de meses já fechados,
+           chave "ano-mês" — nasce recolhido e sobrevive à troca
+           de filtro, igual ao estado dos dias */
+        var estadoMeses = {};
 
         function formatarDataBR(d) {
           function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -2507,6 +2525,43 @@
           }
           return null;
         }
+        /* soma dias a uma data no formato numeroData (AAAAMMDD),
+           passando pelo calendário de verdade (o mês e o ano viram
+           junto quando precisa) */
+        function somarDiasNumero(num, dias) {
+          var ano = Math.floor(num / 10000), mes = Math.floor(num / 100) % 100, dia = num % 100;
+          var d = new Date(Date.UTC(ano, mes - 1, dia + dias));
+          return numeroData(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+        }
+        /* dia da semana (0 = domingo … 6 = sábado) de uma data
+           no formato numeroData */
+        function diaDaSemanaNumero(num) {
+          var ano = Math.floor(num / 10000), mes = Math.floor(num / 100) % 100, dia = num % 100;
+          return new Date(Date.UTC(ano, mes - 1, dia)).getUTCDay();
+        }
+        var SEMANA_NUM = { domingo: 0, dom: 0, segunda: 1, seg: 1, terca: 2, ter: 2, quarta: 3, qua: 3, quinta: 4, qui: 4, sexta: 5, sex: 5, sabado: 6, sab: 6 };
+        /* intervalo EFETIVO do grupo: o da Data, estendido pela
+           faixa de dias da semana do rótulo quando a Data traz só o
+           dia inicial — "07/12" com o dia "Seg a Dom" corre até o
+           domingo (13/12), não até o dia 07. Uma faixa só conta
+           como passada depois do ÚLTIMO dia dela: enquanto inclui
+           hoje ou um dia futuro, o grupo fica na posição normal,
+           sem selo */
+        function intervaloDoGrupo(g, agora) {
+          var base = intervaloDoDia(g.data, agora);
+          if (!base || base.inicio !== base.fim) return base;
+          var rotulo = String(g.dia || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          var m = rotulo.match(/\b(segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom)(?:-feira)?\s+a\s+(segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom)(?:-feira)?\b/);
+          if (!m) return base;
+          var iniSem = SEMANA_NUM[m[1]], fimSem = SEMANA_NUM[m[2]];
+          if (iniSem === undefined || fimSem === undefined) return base;
+          /* a faixa só vale se o dia inicial da Data cai mesmo no
+             primeiro dia da semana nomeado no rótulo */
+          if (diaDaSemanaNumero(base.inicio) !== iniSem) return base;
+          var salto = (fimSem - iniSem + 7) % 7;
+          if (!salto) return base;
+          return { inicio: base.inicio, fim: somarDiasNumero(base.inicio, salto) };
+        }
         /* último horário citado no campo Horário, em minutos: numa
            faixa ("17h às 23h") é o fim, numa lista de sessões
            ("15h, 17h e 19h") é a última sessão, num horário só é
@@ -2553,6 +2608,9 @@
            data vier em outro formato, devolve null e o cabeçalho do
            dia segue no modelo antigo (pílula verde + dia da semana) */
         var MESES_CAL = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+        /* nomes dos meses por extenso, pro cabeçalho dos blocos de
+           meses que já fecharam */
+        var MESES_NOMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
         function calendarioDe(dataStr) {
           var m = String(dataStr || "").match(/(\d{1,2})(?:\s*a\s*\d{1,2})?\s*\/\s*(\d{1,2})/);
           if (!m) return null;
@@ -2644,14 +2702,15 @@
           });
           var agora = agoraPortoAlegre();
           var hojeNum = numeroData(agora.ano, agora.mes, agora.dia);
-          var html = "";
-          grupos.forEach(function (g) {
+          /* monta o HTML de um grupo de dia e diz se ele já passou.
+             Dia encerrado é o que tem o FIM do intervalo efetivo (a
+             data, ou o último dia da faixa) anterior a hoje em Porto
+             Alegre — ele nasce RECOLHIDO, com o selo "já passou" no
+             cabeçalho e o botão pra expandir; hoje e os próximos
+             dias nascem abertos, como sempre */
+          function htmlDoGrupo(g) {
             var cal = calendarioDe(g.data);
-            /* dia encerrado: a data (ou o fim do intervalo) é anterior
-               a hoje em Porto Alegre — ele nasce RECOLHIDO, com o selo
-               "já passou" no cabeçalho e o botão pra expandir; hoje e
-               os próximos dias nascem abertos, como sempre */
-            var intervalo = intervaloDoDia(g.data, agora);
+            var intervalo = intervaloDoGrupo(g, agora);
             var diaPassado = !!intervalo && intervalo.fim < hojeNum;
             var diaHoje = !!intervalo && intervalo.inicio === hojeNum && intervalo.fim === hojeNum;
             var chaveGrupo = (g.data || "") + "|" + (g.dia || "");
@@ -2673,7 +2732,7 @@
                 '<span class="dia-toggle-texto">' + (expandido ? 'Recolher' : 'Ver eventos') + '</span>' +
                 '<span class="dia-toggle-seta" aria-hidden="true"></span></button>';
             }
-            html += '<div class="dia' + (diaPassado ? ' dia--passado' : '') + '"><div class="dia-head">' + cabeca + '</div><div class="cards"' + (expandido ? '' : ' hidden') + '>';
+            var html = '<div class="dia' + (diaPassado ? ' dia--passado' : '') + '"><div class="dia-head">' + cabeca + '</div><div class="cards"' + (expandido ? '' : ' hidden') + '>';
             g.itens.forEach(function (ev) {
               /* a etiquetinha da categoria é o próprio filtro: se a
                  categoria dela é a que tá filtrando, ela entra acesa
@@ -2705,6 +2764,37 @@
                 '</div>' + (cartaz ? '</div>' : '') + '</article>';
             });
             html += '</div></div>';
+            return { html: html, passado: diaPassado, fim: intervalo ? intervalo.fim : null };
+          }
+          /* a ordem da lista: primeiro os dias atuais e futuros, na
+             ordem cronológica de sempre; depois os dias passados do
+             MÊS CORRENTE, recolhidos um a um; por último os meses
+             inteiros que já fecharam, cada um num bloco só recolhido
+             (do mês mais recente pro mais antigo), com os dias dele
+             recolhidos um a um lá dentro */
+          var htmlAtuais = "", htmlPassadosMes = "";
+          var mesesFechados = {};
+          grupos.forEach(function (g) {
+            var r = htmlDoGrupo(g);
+            if (!r.passado) { htmlAtuais += r.html; return; }
+            var anoFim = Math.floor(r.fim / 10000), mesFim = Math.floor(r.fim / 100) % 100;
+            if (anoFim === agora.ano && mesFim === agora.mes) { htmlPassadosMes += r.html; return; }
+            var chaveMes = anoFim * 100 + mesFim;
+            if (!mesesFechados[chaveMes]) mesesFechados[chaveMes] = { ano: anoFim, mes: mesFim, html: "" };
+            mesesFechados[chaveMes].html += r.html;
+          });
+          var html = htmlAtuais + htmlPassadosMes;
+          Object.keys(mesesFechados).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return b - a; }).forEach(function (chaveMes) {
+            var bloco = mesesFechados[chaveMes];
+            var chaveEstadoMes = bloco.ano + "-" + bloco.mes;
+            var mesAberto = !!estadoMeses[chaveEstadoMes];
+            html += '<div class="mes-passado"><div class="mes-head">' +
+              '<span class="mes-nome">' + MESES_NOMES[bloco.mes - 1] + ' de ' + bloco.ano + '</span>' +
+              '<span class="selo-passou">Já passou</span>' +
+              '<button type="button" class="dia-toggle" data-mes-toggle="' + chaveEstadoMes + '" aria-expanded="' + (mesAberto ? 'true' : 'false') + '">' +
+              '<span class="dia-toggle-texto">' + (mesAberto ? 'Recolher' : 'Ver eventos') + '</span>' +
+              '<span class="dia-toggle-seta" aria-hidden="true"></span></button></div>' +
+              '<div class="mes-dias"' + (mesAberto ? '' : ' hidden') + '>' + bloco.html + '</div></div>';
           });
           listaEl.innerHTML = html;
         }
@@ -2782,6 +2872,23 @@
            filtros) limpa o filtro — e a etiquetinha acende/apaga
            junto, na cor cheia da categoria */
         listaEl.addEventListener("click", function (e) {
+          /* expandir/recolher um bloco de mês que já fechou: mexe só
+             naquele bloco, sem redesenhar a lista, e guarda o estado
+             pra ele sobreviver à troca de filtro — os dias lá dentro
+             seguem recolhidos um a um, cada um com o botão dele */
+          var botaoMes = e.target && e.target.closest ? e.target.closest("[data-mes-toggle]") : null;
+          if (botaoMes) {
+            var chaveMesToggle = botaoMes.getAttribute("data-mes-toggle") || "";
+            var novoAbertoMes = botaoMes.getAttribute("aria-expanded") !== "true";
+            estadoMeses[chaveMesToggle] = novoAbertoMes;
+            botaoMes.setAttribute("aria-expanded", novoAbertoMes ? "true" : "false");
+            var textoMes = botaoMes.querySelector(".dia-toggle-texto");
+            if (textoMes) textoMes.textContent = novoAbertoMes ? "Recolher" : "Ver eventos";
+            var blocoMesEl = botaoMes.closest(".mes-passado");
+            var diasMesEl = blocoMesEl ? blocoMesEl.querySelector(".mes-dias") : null;
+            if (diasMesEl) diasMesEl.hidden = !novoAbertoMes;
+            return;
+          }
           /* expandir/recolher um dia que já passou: mexe só naquele
              dia, sem redesenhar a lista, e guarda o estado pra ele
              sobreviver à troca de filtro */
