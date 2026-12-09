@@ -626,6 +626,7 @@
       .cat--infantil { --cat-cor: #C97A8A; --cat-forte: #A14F64; }
       .cat--feira { --cat-cor: #A34A3F; --cat-forte: #8A3A30; }
       .cat--festival { --cat-cor: #22391F; --cat-forte: #22391F; }
+      .cat--literatura { --cat-cor: #6F4E37; --cat-forte: #6F4E37; }
       .cat--outra { --cat-cor: #8A877E; --cat-forte: #5F5C55; }
       .card::before {
         content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
@@ -2636,6 +2637,7 @@
           if (/exposicao|artes/.test(c)) return "cat--expo";
           if (/feira/.test(c)) return "cat--feira";
           if (/festival/.test(c)) return "cat--festival";
+          if (/literatura/.test(c)) return "cat--literatura";
           return "cat--outra";
         }
 
