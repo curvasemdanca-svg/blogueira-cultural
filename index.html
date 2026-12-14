@@ -600,7 +600,10 @@
       @media (max-width: 640px) {
         .filtros { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
         .filtro {
-          min-height: 38px; padding: 7px 6px; font-size: .84rem;
+          /* 44px de altura mínima no celular (decisão dela,
+             14/12/2026): alvo de toque confortável em todas as
+             pílulas de filtro */
+          min-height: 44px; padding: 7px 6px; font-size: .84rem;
           white-space: nowrap; text-align: center; min-width: 0;
         }
         .filtros .filtro:nth-child(-n+4) { grid-column: span 3; }
@@ -617,6 +620,21 @@
          blocos da página */
       #painel-agenda > section { margin-top: 24px; }
       .agenda-status { font-size: .9rem; color: var(--ink-soft); margin: 10px 0 20px; min-height: 1.4em; }
+      /* região viva invisível: anuncia o resultado de cada filtro
+         pra quem usa leitor de tela ("N eventos na lista"), sem
+         mudar nada no visual (decisão dela, 14/12/2026) */
+      .sr-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+      /* divisória de mês na lista de dias atuais e futuros
+         (decisão dela, 14/12/2026): o nome do mês separa os
+         blocos de dias, no mesmo espírito dos meses passados */
+      .mes-divisor { margin: 36px 0 18px; border-top: 2px solid var(--line); padding-top: 18px; }
+      .mes-divisor:first-child { margin-top: 4px; border-top: none; padding-top: 0; }
+      /* botão "Mostrar mais dias": a agenda abre na semana atual
+         e o restante entra em blocos a cada toque (decisão dela,
+         14/12/2026) */
+      .agenda-mais { text-align: center; margin: 26px 0 6px; }
+      .agenda-mais .btn { border-color: var(--ink); color: var(--ink); background: transparent; cursor: pointer; }
+      .agenda-mais .btn:hover { background: var(--surface-2); }
       /* faixa de destaque da agenda completa, com a contagem real da semana */
       .agenda-destaque {
         display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
@@ -746,34 +764,25 @@
          em cima do título do evento; ocupa o espaço que sobra ao
          lado da etiqueta e quebra em no máximo duas linhazinhas */
       .hora { font-weight: 400; font-size: .88rem; color: color-mix(in srgb, var(--verde-folha) 30%, var(--ink-soft) 55%, var(--surface) 15%); white-space: normal; overflow-wrap: break-word; word-break: normal; flex: 1 1 auto; min-width: 0; max-width: 100%; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-      /* etiquetinha de categoria: é um BOTÃO de filtro. Fechada, segue
-         no wash suave da cor dela, com o pontinho cheio ao lado; clicou,
-         filtra a agenda pra aquela categoria e a etiquetinha acende
-         igual às etiquetinhas das portas: preenchida na cor cheia da
-         categoria (tom forte da família), nome em Creme. Clicar de
-         novo nela (ou em "Todas") limpa o filtro e ela apaga */
+      /* etiquetinha de categoria: é só TEXTO (decisão dela,
+         14/12/2026) — segue no wash suave da cor dela, com o
+         pontinho cheio ao lado, mas não clica nem filtra: quem
+         filtra é a barra de filtros, e o cartão inteiro é que
+         abre o evento */
       .cat {
         margin-left: auto; font: inherit; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
         background: color-mix(in srgb, var(--cat-cor) 16%, var(--surface)); color: var(--cat-forte); padding: 4px 10px; border-radius: 999px; white-space: nowrap;
         overflow-wrap: normal; word-break: normal;
         max-width: 100%; flex: 0 0 auto; flex-shrink: 0; align-self: flex-start; min-width: 0; text-align: center;
-        border: 1.5px solid transparent; cursor: pointer;
+        border: 1.5px solid transparent;
         display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        transition: background .15s ease, color .15s ease, border-color .15s ease;
       }
       .cat::before {
         content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%;
         background: var(--cat-cor);
       }
-      .cat:hover { border-color: var(--cat-cor); }
-      .cat:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-      .cat.cat--ativa {
-        background: var(--cat-forte); border-color: var(--cat-forte); color: var(--creme);
-      }
-      .cat.cat--ativa::before { background: var(--creme); }
       @media (prefers-color-scheme: dark) {
         .cat { background: color-mix(in srgb, var(--cat-cor) 30%, var(--surface)); color: color-mix(in srgb, var(--cat-cor) 42%, #FFFFFF); }
-        .cat.cat--ativa { background: var(--cat-forte); border-color: var(--cat-forte); color: var(--creme); }
       }
       /* título do evento um degrau mais delicado que os cartões de
          parceria do Trabalhe comigo: peso médio (500), cor suave do
@@ -790,11 +799,12 @@
       .card-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 2px; min-width: 0; max-width: 100%; }
       /* cartão inteiro clicável pro link oficial do evento: o
          .card-link é um overlay absoluto que cobre o cartão todo
-         (stretched-link); os elementos interativos do cartão — a
-         etiquetinha da categoria, que filtra a agenda, e os links
-         do rodapé — ficam por cima dele, clicáveis como sempre */
+         (stretched-link); os links do rodapé ficam por cima dele,
+         clicáveis como sempre. A etiquetinha da categoria é texto
+         comum e fica SOB o overlay: o toque nela abre o evento,
+         que nem no resto do cartão */
       .card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
-      .card .cat, .card .fonte, .card .link-oficial { position: relative; z-index: 2; }
+      .card .fonte, .card .link-oficial { position: relative; z-index: 2; }
       .card--clicavel { cursor: pointer; transition: box-shadow .15s ease, border-color .15s ease; }
       .card--clicavel:hover, .card--clicavel:focus-within { box-shadow: 0 6px 18px rgba(18, 18, 16, .13); border-color: color-mix(in srgb, var(--cat-cor) 55%, var(--line)); }
       .card-link:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
@@ -1630,6 +1640,17 @@
       }
       .parceria-card b { font-size: 1.02rem; }
       .parceria-card span { color: var(--ink-soft); font-size: .92rem; line-height: 1.5; }
+      /* cartão dos artistas na porta Trabalhe comigo (decisão dela,
+         14/12/2026): resumo dos formatos de vídeo exclusivo com os
+         valores, no mesmo desenho dos cartões de parceria da porta;
+         o completo mora na porta Enviar, e o CTA leva pra lá */
+      .artista-lista { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 7px; }
+      .artista-lista li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
+      .artista-lista b { font-size: .98rem; }
+      .artista-lista .artista-precos { font-weight: 700; color: var(--rosa-tag); white-space: nowrap; font-size: .95rem; }
+      .artista-card .artista-nota { font-size: .85rem; }
+      .artista-card a.parceria-cta { text-decoration: none; }
+      @media (prefers-color-scheme: dark) { .artista-lista .artista-precos { color: #D89AA8; } }
       /* alternância branco/bege dos cartões de parceria: um cartão
          branco, o próximo no bege — no wash de Areia, o mesmo tom
          aprovado na porta Enviar, porque o wash de Creme lia branco
@@ -1791,6 +1812,10 @@
       .sucesso p { color: var(--ink-soft); margin: 0 auto 20px; max-width: 26rem; }
       .sucesso .btn { border-color: var(--ink); color: var(--ink); background: transparent; }
       .sucesso .btn:hover { background: var(--surface-2); }
+      /* os dois botões da tela de sucesso lado a lado (decisão
+         dela, 14/12/2026): "Enviar outra" e "Ver a agenda da
+         semana", que leva pra porta da agenda */
+      .sucesso-acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
       .erro-envio { display: none; background: var(--erro-bg); color: var(--erro); border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: .95rem; margin: 0; }
       .erro-envio.on { display: block; }
 
@@ -1907,7 +1932,6 @@
           background: color-mix(in srgb, var(--cat-cor) 20%, var(--surface));
           color: color-mix(in srgb, var(--cat-cor) 58%, #FFFFFF);
         }
-        .cat.cat--ativa { background: var(--cat-forte); border-color: var(--cat-forte); color: var(--creme); }
         .filtro[class*="cat--"][aria-pressed="true"] { background: var(--cat-forte); border-color: var(--cat-forte); color: var(--creme); }
 
         /* ---- alternância restaurada: no escuro os pares sobem um
@@ -2108,7 +2132,11 @@
       .dia { scroll-margin-top: 120px; }
       /* setinha discreta no canto do cartão clicável (no lugar do
          botão "Mais informações") */
-      .card-seta { margin-left: auto; flex: none; color: var(--ink-soft); font-size: 1rem; line-height: 1; padding: 4px 2px; }
+      /* o convite visível do cartão clicável (decisão dela,
+         14/12/2026): no lugar da setinha sozinha, o texto
+         "infos e ingressos ↗" no rodapé do cartão */
+      .card-infos { margin-left: auto; flex: none; color: var(--verde-mata); font-size: .82rem; font-weight: 700; line-height: 1; padding: 4px 2px; white-space: nowrap; }
+      @media (prefers-color-scheme: dark) { .card-infos { color: #A9C08D; } }
       /* esqueleto enquanto a agenda atualiza */
       .skel { display: flex; flex-direction: column; gap: 12px; }
       .skel-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
@@ -2148,14 +2176,6 @@
   <body>
     <!-- PRÉVIA DE AJUSTES DE USUÁRIO · 13/12/2026 · NÃO PUBLICAR · página no ar não foi tocada -->
     <div class="wrap">
-
-      <nav class="topnav" aria-label="Seções da página">
-        <a href="#agenda">Agenda</a>
-        <a href="#quem-e">Quem é</a>
-        <a href="#numeros">Números</a>
-        <a href="#formato">Formato</a>
-        <a class="nav-cta" href="#divulgar" data-revelar-evento data-porta-topo="enviar-evento">Enviar meu evento</a>
-      </nav>
 
       <!-- AS TRÊS PORTAS — navegação principal, sticky no topo:
            quem chega vê de cara por onde entrar e a barrinha
@@ -2218,6 +2238,10 @@
         <span class="agenda-fresh" id="agenda-fresh" hidden></span>
         <p class="agenda-status" id="agenda-status" role="status">Carregando a agenda…</p>
         <div id="agenda-lista"><div class="skel" aria-hidden="true"><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div></div></div>
+        <span class="sr-live" id="agenda-live" role="status" aria-live="polite"></span>
+        <div class="agenda-mais" id="agenda-mais" hidden>
+          <button type="button" class="btn" id="btn-mostrar-mais">Mostrar mais dias</button>
+        </div>
         <div class="agenda-fecho">
           <p><strong>Segue a @blogueiracultural</strong> pra receber a agenda de toda semana, toda segunda, sem falta.</p>
           <div class="agenda-fecho-acoes">
@@ -2375,7 +2399,7 @@
               <a class="btn" href="#proposta" id="btn-falar-arda">Falar com a ARDA</a>
             </div>
             <form class="gform" id="gform-evento" novalidate>
-              <!-- Formulário simplificado (pedido dela, 13/12/2026): visíveis só os essenciais do card "Como Funciona" dela (nome, evento, datas, local, link, WhatsApp, cartaz) + a sinopse, que é OBRIGATÓRIA no formulário original e por isso não pode sair da vista. Conferido no Forms em 13/12/2026: obrigatórios = responsável, projeto, WhatsApp, sinopse, datas e local. E-mail e formatos são OPCIONAIS no Forms e moram no bloco recolhido "Quer me contar mais?". Os demais campos opcionais do original ficam ocultos e vão vazios no envio (entries preservados no fim do form, sem required). E-mail: entry.587063828 corresponde ao campo de e-mail do formulário original. -->
+              <!-- Formulário simplificado (pedido dela, 13/12/2026): visíveis só os essenciais do card "Como Funciona" dela (nome, evento, datas, local, link, WhatsApp, cartaz) + a sinopse, que é OBRIGATÓRIA no formulário original e por isso não pode sair da vista. Conferido no Forms em 13/12/2026: obrigatórios = responsável, projeto, WhatsApp, sinopse, datas e local. E-mail e formatos são OPCIONAIS no Forms e moram no bloco recolhido "Quer me contar mais?". CARTAZ (entry.1885420927): opcional no Forms, mas OBRIGATÓRIO na página por decisão dela de 14/12/2026 — a validação da página (required + checkValidity no envio) exige o link pra enviar. Link da divulgação e e-mail ganharam "(opcional)" no rótulo na mesma data. Os demais campos opcionais do original ficam ocultos e vão vazios no envio (entries preservados no fim do form, sem required). E-mail: entry.587063828 corresponde ao campo de e-mail do formulário original. -->
               <div class="grid2">
                 <div>
                   <label class="lbl" for="f-responsavel">Teu nome <span class="req" aria-hidden="true">*</span></label>
@@ -2402,32 +2426,31 @@
                   <input type="tel" id="f-fone" name="entry.297467323" required autocomplete="tel" />
                 </div>
                 <div>
-                  <label class="lbl" for="f-link-divulgacao">Link da divulgação</label>
+                  <label class="lbl" for="f-link-divulgacao">Link da divulgação <span class="cond-note">(opcional)</span></label>
                   <input type="text" inputmode="url" autocomplete="url" id="f-link-divulgacao" name="entry.2093693717" placeholder="https://…" />
                 </div>
               </div>
               <p class="form-ajuda">É pelo WhatsApp que eu te respondo. E o link da divulgação é o que abre quando a pessoa clica no teu evento na agenda: pode ser o link dos ingressos, a página oficial do evento ou o post no Instagram.</p>
               <div>
-                <label class="lbl" for="f-drive">Cartaz ou material do espetáculo</label>
-                <input type="text" inputmode="url" autocomplete="url" id="f-drive" name="entry.1885420927" placeholder="Cola aqui o link do cartaz ou do material do teu espetáculo" />
-                <p class="form-ajuda">Cola o link do cartaz ou do material | pode ser o post do Instagram, um link do Drive, qualquer link. Não tem link? Envia o formulário assim mesmo e me manda a foto do cartaz pela DM.</p>
+                <label class="lbl" for="f-drive">Cartaz ou material do espetáculo <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" inputmode="url" autocomplete="url" id="f-drive" name="entry.1885420927" required placeholder="Cola aqui o link do cartaz ou do material do teu espetáculo" />
+                <p class="form-ajuda">Cola o link do cartaz ou do material | pode ser o post do Instagram, um link do Drive, qualquer link. É o cartaz que ilustra o teu evento na agenda, por isso esse link é obrigatório.</p>
               </div>
               <div>
                 <label class="lbl" for="f-sinopse">Sinopse curta <span class="req" aria-hidden="true">*</span></label>
                 <textarea id="f-sinopse" name="entry.587315162" required placeholder="Conta em poucas linhas do que é o teu espetáculo"></textarea>
               </div>
-              <details class="mais-detalhes">
+              <details class="mais-detalhes" id="mais-detalhes-evento">
                 <summary>Quer me contar mais?</summary>
                 <div class="detalhes-corpo">
                   <div>
-                    <label class="lbl" for="f-email">Teu e-mail</label>
+                    <label class="lbl" for="f-email">Teu e-mail <span class="cond-note">(opcional)</span></label>
                     <input type="email" id="f-email" name="entry.587063828" autocomplete="email" placeholder="Ex.: teu@email.com" />
                     <p class="form-ajuda">Reserva: se o número do WhatsApp não completar, é por ele que eu te acho.</p>
                   </div>
                   <fieldset data-grupo="formatos-a">
                     <legend>Formatos <span style="font-weight:600; color:var(--ink-soft);">(opcional | se tu quiser mais que a agenda)</span></legend>
                 <div class="opts">
-                  <label class="opt"><input type="checkbox" data-entry="entry.1121152198" value="Curadoria/Agenda Cultural/Eventos da Semana" /><span>Carrossel de curadoria da semana</span></label>
                   <label class="opt"><input type="checkbox" data-entry="entry.1121152198" value="Reels Convite/Sinopse" /><span>Reels Convite / Sinopse</span></label>
                   <label class="opt"><input type="checkbox" data-entry="entry.1121152198" value="Reels Experiência" /><span>Reels Experiência</span></label>
                   <label class="opt"><input type="checkbox" data-entry="entry.1121152198" value="Reels Bastidores/Entrevista" /><span>Reels Bastidores / Entrevista</span></label>
@@ -2460,12 +2483,15 @@
             </span>
             <h3>Recebido! Obrigada.</h3>
             <p>A tua divulgação chegou. Eu avalio cada pedido pessoalmente e te respondo em até 2 dias úteis pelo WhatsApp que tu informaste. Se o teu evento entrar na curadoria, ele aparece na agenda da semana aqui no site.</p>
-            <button class="btn" type="button" id="btn-outra-evento">Enviar outra divulgação</button>
+            <div class="sucesso-acoes">
+              <button class="btn" type="button" id="btn-outra-evento">Enviar outra divulgação</button>
+              <a class="btn" href="#agenda" data-porta-topo="agenda">Ver a agenda da semana</a>
+            </div>
           </div>
         </div>
 
-        <!-- FORMATOS — vitrine do vídeo exclusivo, COM os valores na página (decisão dela de 13/12/2026: preços lado a lado, subsidiado × independente, na seção depois do formulário) -->
-                <div class="sec-head" style="margin-top:40px;">
+        <!-- FORMATOS — vitrine do vídeo exclusivo, COM os valores na página (decisão dela de 13/12/2026: preços lado a lado, subsidiado × independente, na seção depois do formulário). O id é o destino do cartão "Pra artistas e produções" da porta Trabalhe comigo (decisão dela de 14/12/2026) -->
+                <div class="sec-head" id="formatos-artista" style="margin-top:40px; scroll-margin-top:96px;">
           <h2>Quer ir além da agenda?</h2>
           <p><em>um vídeo só do teu espetáculo, feito por mim</em></p>
         </div>
@@ -2663,6 +2689,32 @@
         </div>
       </section>
 
+      <!-- PRA ARTISTAS E PRODUÇÕES — resumo dos formatos de vídeo
+           exclusivo, com os valores (decisão dela, 14/12/2026): quem
+           chega pela porta Trabalhe comigo procurando os vídeos pros
+           artistas acha o resumo aqui, sem duplicar a seção inteira;
+           o completo, com os cases e os exemplos, mora na porta
+           Enviar, e o CTA leva pra lá -->
+      <section id="artistas" aria-label="Formatos de vídeo pra artistas e produções">
+        <div class="sec-head">
+          <h2>Pra artistas e produções</h2>
+          <p><em>um vídeo só do teu espetáculo, feito por mim</em></p>
+        </div>
+        <div class="sec-rule"></div>
+        <div class="parceria-card artista-card">
+          <b>Os formatos de vídeo da Blogueira</b>
+          <span>São os vídeos exclusivos de divulgação: eu falo do teu espetáculo direto pra câmera, com o meu olhar de quem é da cena. Cada formato tem dois valores: <strong>subsidiado</strong>, pra projeto com subsídio ou apoio institucional, e <strong>independente</strong>, pra produção que se banca sozinha.</span>
+          <ul class="artista-lista">
+            <li><b>Reels Convite / Sinopse</b><span class="artista-precos">R$ 430 · R$ 350</span></li>
+            <li><b>Reels Experiência</b><span class="artista-precos">R$ 450 · R$ 280</span></li>
+            <li><b>Reels Bastidores / Entrevista</b><span class="artista-precos">R$ 480 · R$ 320</span></li>
+            <li><b>Pacote Cobertura Completa</b><span class="artista-precos">R$ 650 · R$ 450</span></li>
+          </ul>
+          <span class="artista-nota">Os valores de cada formato vão na ordem: subsidiado · independente.</span>
+          <a class="parceria-cta" href="#formatos-artista">Ver os formatos completos <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
       <!-- OS NÚMEROS — portado do mídia kit, sem foto nem sticker nesta seção -->
       <section id="numeros" aria-labelledby="numeros-titulo">
         <div class="sec-head">
@@ -2836,7 +2888,10 @@
             </span>
             <h3 id="sucesso-proposta-titulo">Proposta enviada! A Rafa te responde pelo contato que tu deixaste.</h3>
             <p id="sucesso-proposta-texto">Obrigada pelo convite. Ela lê cada proposta pessoalmente e volta pra ti em até 2 dias úteis pra combinar os próximos passos.</p>
-            <button class="btn" type="button" id="btn-outra-proposta-leve">Enviar outra proposta</button>
+            <div class="sucesso-acoes">
+              <button class="btn" type="button" id="btn-outra-proposta-leve">Enviar outra proposta</button>
+              <a class="btn" href="#agenda" data-porta-topo="agenda">Ver a agenda da semana</a>
+            </div>
           </div>
         </div>
       </section>
@@ -2881,7 +2936,22 @@
         /* estado aberto/recolhido dos blocos de meses já fechados,
            chave "ano-mês" — nasce recolhido e sobrevive à troca
            de filtro, igual ao estado dos dias */
-        var estadoMeses = {};
+        var estadoMeses = {}
+        /* horizonte da lista (decisões dela, 14/12/2026): a agenda
+           abre mostrando a SEMANA ATUAL; o botão "Mostrar mais
+           dias" empurra o horizonte em blocos de 21 dias até ele
+           virar Infinity, quando entra tudo, inclusive os dias
+           passados recolhidos e os meses fechados. Com qualquer
+           filtro ativo o horizonte NÃO vale: o recorte mostra
+           tudo o que casa, como sempre. A região viva anuncia o
+           resultado de cada renderização pra leitor de tela */
+        var horizonteAgenda = null;
+        var liveEl = document.getElementById("agenda-live");
+        var maisEl = document.getElementById("agenda-mais");
+        function anunciarLista(n) {
+          if (liveEl) liveEl.textContent = n === 0 ? "Nenhum evento na lista" : (n + (n === 1 ? " evento na lista" : " eventos na lista"));
+        }
+        function mostrarBotaoMais(v) { if (maisEl) maisEl.hidden = !v; };
 
         function formatarDataBR(d) {
           function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -3486,7 +3556,7 @@
           { d: "18/12", t: ["geografias do samba rock"], img: "assets/img-156.webp" },
           { d: "20/12", t: ["forro do moreno"], img: "assets/img-157.webp" },
           { d: "26/12", t: ["thiago ribeiro"], img: "assets/img-158.webp" },
-          { d: "27/12", t: ["baiao de cordel"], img: "assets/img-159.webp" }
+          { d: "27/12", t: ["baiao de cordel"], img: "assets/img-159.webp" },
           /* 6ª leva de 14/12/2026: artes construídas na identidade
              da Blogueira (exceção da regra da foto) pros eventos
              novos cuja arte oficial tá só no Instagram, sem rota
@@ -3536,6 +3606,8 @@
             listaEl.innerHTML = filtroEspecial
               ? '<div class="vazio">Nenhum evento neste recorte por enquanto. Toca em Todas pra ver a agenda inteira.</div>'
               : '<div class="vazio">Nenhum evento nesta categoria por enquanto. Volte em breve | a agenda é atualizada toda semana.</div>';
+            anunciarLista(0);
+            mostrarBotaoMais(false);
             return;
           }
           var grupos = [];
@@ -3586,11 +3658,12 @@
             }
             var html = '<div class="dia' + (diaPassado ? ' dia--passado' : '') + (ehDiaHoje ? ' dia--hoje' : '') + '"' + (ehDiaHoje ? ' id="dia-hoje"' : '') + '><div class="dia-head">' + cabeca + '</div><div class="cards"' + (expandido ? '' : ' hidden') + '>';
             g.itens.forEach(function (ev) {
-              /* a etiquetinha da categoria é o próprio filtro: se a
-                 categoria dela é a que tá filtrando, ela entra acesa
-                 (cor cheia da categoria, nome em Creme) */
-              var catAtiva = !!ev.categoria && !filtroEspecial && filtroAtual !== "Todas" &&
-                (filtroAtual === "Outro" ? caiEmOutro(ev) : partesCategoria(ev.categoria).some(function (p) { return normTxt(p) === normTxt(filtroAtual); }));
+              /* a etiquetinha da categoria é só TEXTO (decisão dela,
+                 14/12/2026): nada de botão escondido no cartão —
+                 quem tocava nela querendo abrir o evento filtrava
+                 a agenda sem perceber. Filtrar é papel das pílulas
+                 da barra de filtros, e abrir o evento é do cartão
+                 inteiro, com o "infos e ingressos ↗" no rodapé */
               /* com cartaz, o cartão ganha a miniatura à esquerda e o
                  texto corre na coluna .card-corpo ao lado dela; sem
                  cartaz, o cartão segue exatamente como sempre foi */
@@ -3611,13 +3684,13 @@
                 (cartaz ? '<img class="card-foto" src="' + cartaz + '" alt="Cartaz de ' + esc(semTravessao(ev.evento)) + '" loading="lazy" decoding="async" /><div class="card-corpo">' : '') +
                 '<div class="card-top">' +
                 (ev.horario ? '<span class="hora">' + esc(semTravessao(ev.horario)) + '</span>' : '') +
-                (ev.categoria ? '<button type="button" class="cat ' + classeCategoria(ev.categoria) + (catAtiva ? ' cat--ativa' : '') + '" data-cat-filtro="' + esc(ev.categoria) + '" aria-pressed="' + (catAtiva ? 'true' : 'false') + '" title="Filtrar a agenda por ' + esc(ev.categoria) + '">' + esc(ev.categoria) + '</button>' : '') +
+                (ev.categoria ? '<span class="cat ' + classeCategoria(ev.categoria) + '">' + esc(ev.categoria) + '</span>' : '') +
                 '</div><h3>' + esc(semTravessao(ev.evento)) + '</h3>' +
                 (ev.local ? '<p class="local" style="margin:0">' + pinSVG + '<span>' + esc(semTravessao(ev.local)) + '</span></p>' : '') +
                 '<div class="card-foot">' +
                 (ev.entrada ? '<span class="entrada' + (ehLivre(ev.entrada) ? ' livre' : '') + '">' + esc(ev.entrada) + '</span>' : '') +
                 (ev.fonte && /^https?:\/\//i.test(ev.fonte) ? '<a class="fonte" href="' + esc(ev.fonte) + '" target="_blank" rel="noopener">Fonte do evento</a>' : '') +
-                (linkCartao ? '<span class="card-seta" aria-hidden="true">↗</span>' : '') +
+                (linkCartao ? '<span class="card-infos">infos e ingressos <span aria-hidden="true">↗</span></span>' : '') +
                 '</div>' + (cartaz ? '</div>' : '') +
                 (linkCartao ? '<a class="card-link" href="' + esc(linkCartao) + '" target="_blank" rel="noopener" aria-label="Mais informações sobre ' + esc(semTravessao(ev.evento)) + '"></a>' : '') + '</article>';
             });
@@ -3648,13 +3721,45 @@
           var dowHoje = diaDaSemanaNumero(hojeNum);
           var sabNum = dowHoje === 0 ? somarDiasNumero(hojeNum, -1) : somarDiasNumero(hojeNum, 6 - dowHoje);
           var domNum = somarDiasNumero(sabNum, 1);
+          /* sem filtro ativo, o horizonte manda: a lista abre na
+             semana atual e o resto espera o "Mostrar mais dias";
+             com filtro, tudo o que casa aparece, como sempre */
+          var filtrando = filtroAtual !== "Todas" || !!filtroEspecial;
+          if (horizonteAgenda === null) horizonteAgenda = domNum;
+          var temMaisDias = false;
+          var exibidos = 0;
+          var divisorMes = null;
           grupos.forEach(function (g) {
             if (filtroEspecial === "fds") {
               var ivF = intervaloDoGrupo(g, agora);
               if (!ivF || ivF.fim < sabNum || ivF.inicio > domNum) return;
             }
             var r = htmlDoGrupo(g);
-            if (!r.passado) { htmlAtuais += r.html; return; }
+            if (!r.passado) {
+              var ivG = intervaloDoGrupo(g, agora);
+              if (!filtrando && ivG && ivG.inicio > horizonteAgenda) { temMaisDias = true; return; }
+              /* divisória de mês (decisão dela, 14/12/2026):
+                 quando o mês vira na lista de dias atuais e
+                 futuros, entra o nome do mês separando os blocos,
+                 no mesmo espírito dos meses passados */
+              if (ivG) {
+                var anoG = Math.floor(ivG.inicio / 10000), mesG = Math.floor(ivG.inicio / 100) % 100;
+                var chaveDivisor = anoG * 100 + mesG;
+                if (chaveDivisor !== divisorMes) {
+                  divisorMes = chaveDivisor;
+                  htmlAtuais += '<div class="mes-divisor"><span class="mes-nome">' + MESES_NOMES[mesG - 1] + ' de ' + anoG + '</span></div>';
+                }
+              }
+              htmlAtuais += r.html;
+              exibidos += g.itens.length;
+              return;
+            }
+            /* os dias passados e os meses fechados só entram com
+               o horizonte liberado (ou com filtro ativo): o botão
+               "Mostrar mais dias" é quem traz o restante, e eles
+               seguem recolhidos como sempre */
+            if (!filtrando && horizonteAgenda !== Infinity) { temMaisDias = true; return; }
+            exibidos += g.itens.length;
             var anoFim = Math.floor(r.fim / 10000), mesFim = Math.floor(r.fim / 100) % 100;
             if (anoFim === agora.ano && mesFim === agora.mes) { htmlPassadosMes += r.html; return; }
             var chaveMes = anoFim * 100 + mesFim;
@@ -3676,9 +3781,13 @@
           });
           if (!html) {
             listaEl.innerHTML = '<div class="vazio">Nenhum evento neste recorte por enquanto. Toca em Todas pra ver a agenda inteira.</div>';
+            anunciarLista(0);
+            mostrarBotaoMais(false);
             return;
           }
           listaEl.innerHTML = html;
+          anunciarLista(exibidos);
+          mostrarBotaoMais(temMaisDias);
         }
 
         function parseCSV(text) {
@@ -3797,10 +3906,11 @@
           if (gratisEl) gratisEl.setAttribute("aria-pressed", filtroEspecial === "gratis" ? "true" : "false");
         }
 
-        /* clicar numa etiquetinha de categoria filtra a agenda pra
-           ela; clicar de novo na mesma (ou em "Todas" na barra de
-           filtros) limpa o filtro — e a etiquetinha acende/apaga
-           junto, na cor cheia da categoria */
+        /* os cliques dentro da lista: expandir/recolher os dias
+           que já passaram e os blocos de mês fechado. A etiqueta
+           de categoria do cartão NÃO entra aqui: ela é texto
+           comum desde 14/12/2026, e o toque nela cai no link do
+           cartão inteiro, que abre o evento */
         listaEl.addEventListener("click", function (e) {
           /* expandir/recolher um bloco de mês que já fechou: mexe só
              naquele bloco, sem redesenhar a lista, e guarda o estado
@@ -3835,21 +3945,26 @@
             if (cardsDia) cardsDia.hidden = !novoExpandido;
             return;
           }
-          var alvo = e.target && e.target.closest ? e.target.closest("[data-cat-filtro]") : null;
-          if (!alvo) return;
-          var cat = (alvo.getAttribute("data-cat-filtro") || "").trim();
-          if (!cat) return;
-          var partesCat = partesCategoria(cat);
-          var alvoFiltro = partesCat.length ? partesCat[0] : cat;
-          /* parte sem pílula própria (Burlesco, Ópera…) filtra por
-             "Outro"; a parte nomeada da composta segue mandando —
-             e o texto da etiquetinha do cartão não muda nunca */
-          if (!ehParteNomeada(alvoFiltro)) alvoFiltro = "Outro";
-          var jaAtivo = !filtroEspecial && normTxt(filtroAtual) === normTxt(alvoFiltro);
-          filtroEspecial = null;
-          sincronizarAtalhos();
-          filtroAtual = jaAtivo ? "Todas" : alvoFiltro;
-          renderFiltros();
+        });
+
+        /* "Mostrar mais dias": cada toque empurra o horizonte em
+           21 dias; quando nenhum evento começa depois do horizonte
+           novo, ele vira Infinity e a lista inteira entra de uma
+           vez, inclusive os dias passados e os meses fechados */
+        var btnMais = document.getElementById("btn-mostrar-mais");
+        if (btnMais) btnMais.addEventListener("click", function () {
+          var agoraB = agoraPortoAlegre();
+          var hojeB = numeroData(agoraB.ano, agoraB.mes, agoraB.dia);
+          var dowB = diaDaSemanaNumero(hojeB);
+          var sabB = dowB === 0 ? somarDiasNumero(hojeB, -1) : somarDiasNumero(hojeB, 6 - dowB);
+          if (horizonteAgenda === null) horizonteAgenda = somarDiasNumero(sabB, 1);
+          horizonteAgenda = somarDiasNumero(horizonteAgenda, 21);
+          var maiorInicio = null;
+          eventos.forEach(function (ev) {
+            var ivE = intervaloDoGrupo({ data: ev.data, dia: ev.dia }, agoraB);
+            if (ivE && (maiorInicio === null || ivE.inicio > maiorInicio)) maiorInicio = ivE.inicio;
+          });
+          if (maiorInicio !== null && horizonteAgenda >= maiorInicio) horizonteAgenda = Infinity;
           renderAgenda();
         });
 
@@ -4487,17 +4602,19 @@
           prox.click();
         });
 
-        /* âncoras da página (menu do topo, botões do herói, CTAs):
+        /* âncoras da página (botões do herói, CTAs):
            a troca de porta abre SEMPRE no topo da porta nova, que
            nem as abas — não é só nas abas:
-           · link com data-porta-topo é botão de PORTA (o "Enviar
-             meu evento" do cabeçalho, o "Agenda da semana" do
-             herói e o "Preencher o formulário" do contato): troca
-             a porta e abre no TOPO dela;
+           · link com data-porta-topo é botão de PORTA (o "Agenda
+             da semana" do herói e o "Preencher o formulário" do
+             contato): troca a porta e abre no TOPO dela;
            · qualquer outro link leva até a SEÇÃO nomeada,
-             trocando de porta se precisar: quem toca em "Quem é",
-             "Números" ou "Formato" no menu quer ver aquela seção,
-             não o topo da porta (correção da auditoria, P8). */
+             trocando de porta se precisar: quem toca num link pra
+             uma seção quer ver aquela seção, não o topo da porta
+             (correção da auditoria, P8). A navegação superior
+             secundária (Agenda, Quem é, Números, Formato) saiu
+             por decisão dela de 14/12/2026: fica só a navegação
+             das três portas. */
         document.addEventListener("click", function (e) {
           var alvo = e.target;
           var a = alvo && alvo.closest ? alvo.closest('a[href^="#"]') : null;
@@ -4641,7 +4758,11 @@
     <script>
       /* PEDIR ORÇAMENTO — cada cartão de formato marca o formato
          correspondente no formulário desta aba (entry.1121152198)
-         e rola até os formatos do formulário */
+         e rola até os formatos do formulário. O bloco recolhido
+         "Quer me contar mais?", onde os formatos moram, abre
+         EXPANDIDO no clique (decisão dela, 14/12/2026): quem
+         clicou em "Quero esse" confere o formato marcado à vista,
+         sem precisar abrir bloco nenhum */
       (function () {
         "use strict";
         var botoes = document.querySelectorAll("[data-formato]");
@@ -4651,6 +4772,8 @@
           btn.addEventListener("click", function () {
             var wrapEv = document.getElementById("form-evento-wrap");
             if (wrapEv) wrapEv.hidden = false;
+            var detalhes = document.getElementById("mais-detalhes-evento");
+            if (detalhes) detalhes.open = true;
             var valor = btn.getAttribute("data-formato");
             var marcado = null;
             document.querySelectorAll('input[type="checkbox"][data-entry="entry.1121152198"]').forEach(function (cb) {
