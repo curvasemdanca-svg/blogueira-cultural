@@ -2430,7 +2430,7 @@
               <a class="btn" href="#proposta" id="btn-falar-arda">Falar com a ARDA</a>
             </div>
             <form class="gform" id="gform-evento" novalidate>
-              <!-- Formulário simplificado (pedido dela, 13/12/2026): visíveis só os essenciais do card "Como Funciona" dela (nome, evento, datas, local, link, WhatsApp, cartaz) + a sinopse, que é OBRIGATÓRIA no formulário original e por isso não pode sair da vista. Conferido no Forms em 13/12/2026: obrigatórios = responsável, projeto, WhatsApp, sinopse, datas e local. E-mail e formatos são OPCIONAIS no Forms e moram no bloco recolhido "Quer me contar mais?". CARTAZ (entry.1885420927): opcional no Forms, mas OBRIGATÓRIO na página por decisão dela de 14/12/2026 — a validação da página (required + checkValidity no envio) exige o link pra enviar. Link da divulgação e e-mail ganharam "(opcional)" no rótulo na mesma data. Os demais campos opcionais do original ficam ocultos e vão vazios no envio (entries preservados no fim do form, sem required). E-mail: entry.587063828 corresponde ao campo de e-mail do formulário original. -->
+              <!-- Formulário simplificado (pedido dela, 13/12/2026), alinhado ao Forms em 14/12/2026: visíveis os essenciais (nome, evento, data(s) e horário(s), local, classificação indicativa, @/redes sociais, cartaz, WhatsApp e sinopse), todos OBRIGATÓRIOS na página e no Forms. CARTAZ (entry.1885420927) cai na pergunta própria "Cartaz ou material do espetáculo" do Forms. E-mail e formatos são OPCIONAIS nos dois lados e moram no bloco recolhido "Quer me contar mais?". Link da divulgação também é opcional nos dois lados. Os demais campos opcionais do original ficam ocultos e vão vazios no envio (entries preservados no fim do form, sem required). E-mail: entry.587063828 corresponde ao campo de e-mail do formulário original. -->
               <div class="grid2">
                 <div>
                   <label class="lbl" for="f-responsavel">Teu nome <span class="req" aria-hidden="true">*</span></label>
@@ -2443,12 +2443,22 @@
               </div>
               <div class="grid2">
                 <div>
-                  <label class="lbl" for="f-datas">Datas e horários <span class="req" aria-hidden="true">*</span></label>
+                  <label class="lbl" for="f-datas">Data(s) e horário(s) do evento <span class="req" aria-hidden="true">*</span></label>
                   <input type="text" id="f-datas" name="entry.1022577708" required placeholder="Ex.: 18 e 19/12, às 20h · temporada: sex e sáb, 18 a 27/12, às 20h; dom às 18h" />
                 </div>
                 <div>
                   <label class="lbl" for="f-local">Local <span class="req" aria-hidden="true">*</span></label>
                   <input type="text" id="f-local" name="entry.1370690402" required />
+                </div>
+              </div>
+              <div class="grid2">
+                <div>
+                  <label class="lbl" for="f-classif">Classificação indicativa <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="f-classif" name="entry.976744280" required placeholder="Ex.: Livre, 12, 14, 16 ou 18 anos" />
+                </div>
+                <div>
+                  <label class="lbl" for="f-redes">@/redes sociais do evento <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="f-redes" name="entry.1486724345" required placeholder="Ex.: @meuprojeto" />
                 </div>
               </div>
               <div>
@@ -2498,10 +2508,8 @@
               <!-- Campos não essenciais do formulário original: ocultos, vão vazios -->
               <div hidden aria-hidden="true">
                 <select id="f-tipo" name="entry.1867928252"><option value=""></option></select>
-                <input type="text" id="f-classif" name="entry.976744280" value="" />
                 <input type="text" id="f-qual" name="entry.2099452790" value="" />
                 <input type="text" name="entry.74198307" value="" />
-                <input type="text" name="entry.1486724345" value="" />
               </div>
               <p class="erro-envio" id="erro-envio-evento" role="alert">Não consegui enviar agora | confere a tua conexão e tenta de novo. Se persistir, usa o <a href="https://forms.gle/pvwMqejBXZYKLTqi9" target="_blank" rel="noopener">formulário original</a>.</p>
               <button class="submit" type="submit" id="btn-enviar-evento">Enviar para divulgação</button>
