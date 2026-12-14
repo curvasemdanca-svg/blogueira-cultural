@@ -625,22 +625,17 @@
       }
       .agenda-destaque p { margin: 0; font-size: 1rem; }
       .agenda-destaque p strong { color: #fff; }
-      .agenda-contagem {
-        margin-left: auto; flex: none;
-        font-family: "Bebas Neue", sans-serif; font-weight: 400;
-        font-size: 1.3rem; letter-spacing: .04em; line-height: 1;
-        background: var(--areia); color: var(--verde-mata);
-        padding: 8px 14px 6px; border-radius: 999px; white-space: nowrap;
-      }
+      /* pílula discreta da data da agenda salva, junto dos filtros:
+         é o ÚNICO lugar onde essa data aparece (limpeza da repetição
+         aprovada por ela em 14/12/2026) */
       .agenda-fresh {
-        flex: none; font-size: .88rem; font-weight: 700; line-height: 1.3;
-        color: rgba(243,235,217,.92); white-space: nowrap;
+        display: inline-block; font-size: .82rem; font-weight: 700; line-height: 1.3;
+        color: var(--ink-soft); border: 1px solid var(--areia);
+        padding: 5px 11px; border-radius: 999px; margin: 2px 0 6px; white-space: nowrap;
       }
-      .agenda-fresh.fallback {
-        background: rgba(243,235,217,.16); border: 1px solid rgba(243,235,217,.35);
-        color: var(--creme); padding: 6px 10px; border-radius: 999px; white-space: normal;
-      }
-      @media (max-width: 480px) { .agenda-contagem { margin-left: 0; } .agenda-fresh { white-space: normal; } }
+      .agenda-fresh[hidden] { display: none; }
+      .agenda-fresh.fallback { background: var(--areia); color: var(--verde-mata); border-color: var(--areia); }
+      @media (max-width: 480px) { .agenda-fresh { white-space: normal; } }
       .dia { margin-bottom: 30px; min-width: 0; max-width: 100%; }
       #agenda-lista { min-width: 0; max-width: 100%; }
       .dia-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 12px; min-width: 0; max-width: 100%; }
@@ -2218,13 +2213,12 @@
       <!-- AGENDA DA SEMANA -->
       <section id="agenda" aria-label="Agenda da semana">
         <div class="agenda-destaque">
-          <p id="agenda-destaque-texto"><strong>Tudo da semana, numa lista só:</strong> todos os eventos de Porto Alegre, dia a dia, sempre atualizada. É seleção minha: só autoral, independente e artístico, e eu confiro cada evento antes de ele entrar.</p>
-          <span class="agenda-fresh" id="agenda-fresh" hidden></span>
-          <span class="agenda-contagem" id="agenda-contagem" hidden></span>
+          <p id="agenda-destaque-texto"><strong>Tudo da semana, numa lista só:</strong> todos os eventos de Porto Alegre, dia a dia. É seleção minha: só autoral, independente e artístico, e eu confiro cada evento antes de ele entrar.</p>
           <button type="button" class="agenda-retry" id="agenda-retry" hidden>Tentar de novo</button>
         </div>
         <div class="filtros" role="group" aria-label="Filtrar a agenda" id="filtros"></div>
         <div class="filtros filtros-mais" role="group" aria-label="Mais filtros da agenda" id="filtros-mais" hidden></div>
+        <span class="agenda-fresh" id="agenda-fresh" hidden></span>
         <p class="agenda-status" id="agenda-status" role="status">Carregando a agenda…</p>
         <div id="agenda-lista"><div class="skel" aria-hidden="true"><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div></div></div>
         <div class="agenda-fecho">
@@ -2879,7 +2873,6 @@
         var listaEl = document.getElementById("agenda-lista");
         var statusEl = document.getElementById("agenda-status");
         var faixaEl = document.getElementById("agenda-faixa");
-        var contagemEl = document.getElementById("agenda-contagem");
         var infoEl = document.getElementById("agenda-info");
         var freshEl = document.getElementById("agenda-fresh");
         var filtrosEl = document.getElementById("filtros");
@@ -3444,7 +3437,15 @@
           { d: "17/12", t: ["leo henkin"], img: "assets/img-128.webp" },
           { d: "19/12", t: ["gastao villeroy"], img: "assets/img-129.webp" },
           { d: "16/12", t: ["transfiguracao"], img: "assets/img-131.webp" },
-          { d: "18/12", t: ["encruzilhadas"], img: "assets/img-133.webp" }
+          { d: "18/12", t: ["encruzilhadas"], img: "assets/img-133.webp" },
+          /* exceção de 14/12/2026: Portadores de Sonhos sem arte
+             oficial aproveitável (reel oficial indisponível no
+             Instagram) — arte construída na identidade da Blogueira */
+          { d: "14/12", t: ["portadores de sonhos"], img: "assets/img-137.webp" },
+          /* 14/12/2026 (tarde): card específico do Cine Cataventos
+             capturado do carrossel oficial da CCMQ no Instagram
+             (DgdXQt5ETAn), registrado em fontes-fotos-eventos.md */
+          { d: "20/12", t: ["cine cataventos"], img: "assets/img-138.webp" }
         ];
         function cartazDe(ev) {
           var titulo = String(ev.evento || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -3643,37 +3644,31 @@
         }
 
         /* ---------- resumo da agenda: retrato, ao vivo ou salvo ----------
-           pinta a faixa do herói, o status, o selo de frescor e a
-           contagem conforme o estado dos dados. No estado "salvo" o
-           texto é honesto: é a agenda salva, COM A DATA do retrato,
-           sem promessa de "sempre atualizada", e com o botão pra
-           tentar de novo */
-        var DESTAQUE_VIVO = "";
+           cada informação UMA vez só (limpeza da repetição aprovada
+           por ela em 14/12/2026): a contagem mora só na faixa do
+           herói; a data da agenda salva mora só na pílula discreta
+           junto dos filtros; o destaque guarda só a frase de
+           curadoria, igual nos dois modos; e o botão "Tentar de
+           novo" só aparece quando a busca ao vivo falha de verdade
+           (modo "salvo"), nunca com a agenda carregada */
         var ESQUELETO = '<div class="skel" aria-hidden="true"><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div></div>';
         function pintarResumo(modo) {
           var n = eventos.length;
           var plural = n === 1 ? " evento" : " eventos";
-          if (contagemEl) { contagemEl.textContent = n + plural; contagemEl.hidden = false; }
-          /* linha de informação do cabeçalho: contagem + o ritual
-             da segunda, em texto corrido, sem selo */
-          if (infoEl) infoEl.textContent = n + plural + " esta semana · agenda nova toda segunda";
-          var destaqueEl = document.getElementById("agenda-destaque-texto");
+          /* a contagem aparece UMA vez só: na faixa do herói */
+          if (faixaEl) faixaEl.textContent = n + plural + " esta semana";
           var retryEl = document.getElementById("agenda-retry");
           if (modo === "vivo") {
-            statusEl.textContent = n + plural + " na agenda | conferidos por mim, atualizados toda semana.";
-            if (faixaEl) faixaEl.textContent = n + plural + " esta semana, conferidos por mim, atualizados toda semana.";
-            if (destaqueEl && DESTAQUE_VIVO) destaqueEl.innerHTML = DESTAQUE_VIVO;
+            statusEl.textContent = "Conferidos por mim, atualizados toda semana.";
             if (freshEl) { freshEl.textContent = "atualizado em " + formatarDataBR(new Date()); freshEl.classList.remove("fallback"); freshEl.hidden = false; }
             if (retryEl) retryEl.hidden = true;
           } else if (modo === "salvo") {
-            statusEl.textContent = n + plural + " na agenda | agenda salva de " + RETRATO_DATA + ".";
-            if (faixaEl) faixaEl.textContent = n + plural + " esta semana | agenda salva de " + RETRATO_DATA + ".";
-            if (destaqueEl) destaqueEl.innerHTML = "<strong>Tudo da semana, numa lista só:</strong> todos os eventos de Porto Alegre, dia a dia. Esta é a última agenda que eu salvei, de " + RETRATO_DATA + ".";
-            if (freshEl) { freshEl.textContent = "Exibindo a agenda salva de " + RETRATO_DATA; freshEl.classList.add("fallback"); freshEl.hidden = false; }
+            statusEl.textContent = "Mostrando a cópia salva da agenda.";
+            /* a data da agenda salva aparece UMA vez só: nesta pílula */
+            if (freshEl) { freshEl.textContent = "Agenda salva de " + RETRATO_DATA; freshEl.classList.add("fallback"); freshEl.hidden = false; }
             if (retryEl) retryEl.hidden = false;
           } else {
-            statusEl.textContent = n + plural + " na agenda | conferindo a versão mais nova…";
-            if (faixaEl) faixaEl.textContent = n + plural + " esta semana | conferindo a versão mais nova…";
+            statusEl.textContent = "Conferindo a versão mais nova…";
             if (freshEl) freshEl.hidden = true;
             if (retryEl) retryEl.hidden = true;
           }
@@ -3820,8 +3815,6 @@
 
         /* a agenda nasce montada com o retrato embutido e atualiza
            por cima quando a planilha responde */
-        var destaqueInitEl = document.getElementById("agenda-destaque-texto");
-        if (destaqueInitEl) DESTAQUE_VIVO = destaqueInitEl.innerHTML;
         eventos = RETRATO.slice();
         pintarResumo("retrato");
         renderFiltros();
