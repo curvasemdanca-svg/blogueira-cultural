@@ -796,6 +796,13 @@
       .card .local { display: flex; gap: 7px; align-items: flex-start; color: color-mix(in srgb, var(--verde-folha) 16%, var(--ink-soft) 66%, var(--surface) 18%); font-weight: 400; font-size: .9rem; line-height: 1.5; min-width: 0; max-width: 100%; }
       .card .local span { white-space: normal; overflow: hidden; min-width: 0; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
       .card .local svg { flex: none; margin-top: 3px; }
+      /* frase-resumo de uma linha (decisão dela, 14/12/2026): vem
+         SOMENTE da fonte oficial do evento (sinopse do formulário,
+         página oficial do espetáculo ou legenda do post oficial);
+         sem frase, o elemento nem entra no cartão — zero espaço
+         vazio, zero alongamento. Miúdo no espírito do .local, um
+         degrau mais apagado, cortado numa linha só com reticências */
+      .card .resumo { margin: 1px 0 0; font-size: .85rem; font-weight: 400; line-height: 1.45; color: color-mix(in srgb, var(--verde-folha) 12%, var(--ink-soft) 70%, var(--surface) 18%); white-space: normal; overflow: hidden; min-width: 0; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
       .card-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 2px; min-width: 0; max-width: 100%; }
       /* cartão inteiro clicável pro link oficial do evento: o
          .card-link é um overlay absoluto que cobre o cartão todo
@@ -1969,6 +1976,7 @@
         .card h3 { color: var(--ink); }
         .hora { color: #B7C2A6; }
         .card .local { color: #B4BCA6; }
+        .card .resumo { color: #A9B198; }
         .sec-rule { opacity: .8; }
 
         /* ---- selos, chips e controles: verde elevado com texto e
@@ -3682,6 +3690,135 @@
           return "";
         }
 
+        /* FRASES-RESUMO de uma linha (decisão dela, 14/12/2026):
+           cada frase resume em UMA linha o que a fonte OFICIAL do
+           evento diz (sinopse do formulário, página oficial do
+           espetáculo ou legenda do post oficial) — nada inventado.
+           Evento sem fonte textual confiável fica SEM frase e o
+           cartão segue como sempre foi. Mesmo desenho do CARTOZES:
+           o mapa vive fora do retrato, então a regeneração do
+           retrato preserva as frases. Evento novo que entra com
+           fonte ganha a frase na rotina de sincronização */
+        var RESUMOS = [
+          { d: "16/12", t: ["feira mosaico"], f: "Feira gratuita pra toda a família, com marcas autorais e gastronomia" },
+          { d: "16/12", t: ["upa"], f: "Coral adulto de MPB e música latino-americana, com 25 coralistas" },
+          { d: "16/12", t: ["valeria barcellos"], f: "Show ELA, com canções do álbum Saraval, na volta dela a POA" },
+          { d: "15/12", t: ["porto alegre encantada"], f: "Programação de Natal do Parque Harmonia, de 3 a 23 de dezembro" },
+          { d: "15/12", t: ["mostra rs conecta"], f: "Espetáculo de dança urbana dentro do Vibrações Urbanas" },
+          { d: "15/12", t: ["dance flow"], f: "Oficinas gratuitas de movimento e pensamento em dança" },
+          { d: "16/12", t: ["batalha urbanas convida"], f: "Batalha de danças urbanas dentro do Vibrações Urbanas" },
+          { d: "18/12", t: ["candlelight", "michael jackson"], f: "Hits de Michael Jackson em quarteto de cordas, à luz de velas" },
+          { d: "18/12", t: ["gargalhay"], f: "Noite de comédia LGBTQ+ com stand-up, jogos e drag queens" },
+          { d: "18/12", t: ["brasilidrags"], f: "Doze drags apresentam suas versões do tema brasilidade drag" },
+          { d: "19/12", t: ["concerto de natal da ospa"], f: "Com Elisa Machado, Ana Lúcia Benedetti e Giovanni Marquezeli" },
+          { d: "19/12", t: ["paulo gaiger", "cafe fon fon"], f: "Concerto solo intimista de intérprete e compositor" },
+          { d: "20/12", t: ["concerto porto alegre encantada"], f: "Concerto gratuito de fim de ano, com repertório de festas e clássicos" },
+          { d: "14/12", t: ["premio joaquim felizardo"], f: "Premiação anual da cultura de Porto Alegre, em 14 áreas" },
+          { d: "14/12", t: ["erick endres"], f: "Show autoral de guitarra, do álbum Me Aluga e Fala de Amor" },
+          { d: "15/12", t: ["acorianos de danca"], f: "Cerimônia de premiação dos destaques da dança de 2026" },
+          { d: "16/12", t: ["marmota"], f: "Noite de jazz natalino da Marmota com Pedro Veríssimo" },
+          { d: "17/12", t: ["acorianos de teatro"], f: "Premiação do teatro, do circo e do teatro infantojuvenil de 2026" },
+          { d: "17/12", t: ["luciano leaes"], f: "Noite de blues e R&B que encerra a temporada da Arco Cultural" },
+          { d: "17/12", t: ["luiza fritzen"], f: "Show de MPB e pop que encerra a Vitrine Cultural de dezembro" },
+          { d: "18/12", t: ["artes plasticas"], f: "Premiação das artes plásticas, com homenagem a Maria Di Gesu" },
+          { d: "18/12", t: ["candlelight", "classicos de natal"], f: "Clássicos de Natal em quarteto de cordas, à luz de velas" },
+          { d: "18/12", t: ["juliana linhares"], f: "Show do segundo álbum, indicado ao Grammy Latino" },
+          { d: "18/12", t: ["a sequela"], f: "Após um acidente, Amélia revisita a própria vida e suas memórias" },
+          { d: "19/12", t: ["maria rita"], f: "Turnê Redescobrir Vol. 2, com homenagem a grandes nomes da MPB" },
+          { d: "19/12", t: ["ultramen"], f: "Show dos 35 anos, com clássicos como Dívida e Tubarãozinho" },
+          { d: "20/12", t: ["o que cabe em nos"], f: "Espetáculo de sapateado sobre caminhos, encontros e escolhas" },
+          { d: "16/12", t: ["manifesto"], f: "Espetáculo que celebra os 20 anos do GRUPOJOGO, com Libras" },
+          { d: "18/12", t: ["reverb poesia"], f: "Espetáculo da primeira banda de poesia do Brasil, com música ao vivo" },
+          { d: "19/12", t: ["a travessia"], f: "Experiência imersiva que une dança, teatro e realidade virtual" },
+          { d: "19/12", t: ["porto da musica"], f: "Edição de encerramento da série gratuita de shows no Renascença" },
+          { d: "20/12", t: ["conexao sonora"], f: "Música ao vivo, DJ set e arte, com Anti-Pop e Ruína Days" },
+          { d: "18/12", t: ["jazz e blues"], f: "Standards de jazz e blues com canções natalinas" },
+          { d: "15/12", t: ["feeling good"], f: "Indira Castro canta clássicos do blues, do jazz e do soul" },
+          { d: "19/12", t: ["feira mosaico", "bazar"], f: "Bazar de Natal com moda autoral, vintage, acessórios e gastronomia" },
+          { d: "14/12", t: ["portadores de sonhos"], f: "Nova encenação em processo, sobre o movimento operário do século XX" },
+          { d: "16/12", t: ["o banco nao da bom dia"], f: "Peça sobre a história dos bancários, do grupo Bancários em Cena" },
+          { d: "18/12", t: ["encruzilhadas"], f: "Espetáculo resultado da residência artística do coletivo MUNTU" },
+          { d: "16/12", t: ["quarta nobre"], f: "Noite de samba na quadra dos Imperadores, com entrada grátis até 21h" },
+          { d: "14/12", t: ["segundas malucas"], f: "Ensaio semanal de carnaval da União da Tinga, na quadra da Restinga" },
+          { d: "14/12", t: ["degustacao de movimentos"], f: "Último encontro do ano, com performance de Bel Medula e Luciana Paludo" },
+          { d: "15/12", t: ["sinedades"], f: "Duo ítalo-argentino de voz e violão, em espetáculo intimista" },
+          { d: "16/12", t: ["auto de natal"], f: "Auto de Natal com teatro infantil e coro infantojuvenil da Basílica" },
+          { d: "16/12", t: ["sons do oriente"], f: "Viagem sonora pelas tradições percussivas da Turquia e da Pérsia" },
+          { d: "16/12", t: ["oucam as rosas"], f: "Coro de cinco mulheres dá vida a personagens de Lorca e Brecht" },
+          { d: "16/12", t: ["sonora gente"], f: "Repertório do Brasil e da América Latina, de Gonzaga a Liniker" },
+          { d: "17/12", t: ["fabao"], f: "Tributo a Lulu Santos na programação de Natal do Cais" },
+          { d: "18/12", t: ["izmalia"], f: "Tributo a Rita Lee na programação de Natal do Cais" },
+          { d: "18/12", t: ["grupo avalon"], f: "Música celta na véspera do solstício, com lançamento de single" },
+          { d: "20/12", t: ["concerto espiritual"], f: "Concerto de Natal da Schola Cantorum, na Basílica das Dores" },
+          { d: "20/12", t: ["ensaio de rua e canto"], f: "Ensaio de rua da escola de samba Bambas da Orgia" },
+          { d: "16/12", t: ["clube de leitura"], f: "Edição de dezembro dedicada ao romance de Octavia E. Butler" },
+          { d: "19/12", t: ["clube de leitura"], f: "Edição de dezembro dedicada ao romance de Octavia E. Butler" },
+          { d: "17/12", t: ["cafe com braille"], f: "Segunda edição da roda de leitura em Braille da BPE" },
+          { d: "18/12", t: ["medeia"], f: "Lançamento na Livraria Baleia, com show do autor no Café Fon Fon" },
+          { d: "19/12", t: ["leandro sapucahy"], f: "Projeto que resgata o samba de raiz, com clássicos do gênero" },
+          { d: "17/12", t: ["leo henkin"], f: "Show do Trio Violarada, de violões, com participação de Izmália" },
+          { d: "19/12", t: ["gastao villeroy"], f: "Show que celebra os 10 anos do álbum Amazônia, Amazônia" },
+          { d: "14/1", t: ["mulheres em trama"], f: "Trama viva de linhas e lãs doadas por dezenas de mulheres" },
+          { d: "16/1", t: ["manual pratico"], f: "Comédia com 25 anos em cartaz, sobre o comportamento feminino moderno" },
+          { d: "16/1", t: ["mad professor"], f: "Lenda do dub mundial, com sua mesa de som analógica ao vivo" },
+          { d: "19/1", t: ["oxitocina"], f: "Montagem que multiplica as vozes dos personagens do texto original" },
+          { d: "19/1", t: ["textos e cancoes"], f: "Monólogo da drag Abigail Foster, viúva que conta amores e desamores" },
+          { d: "20/1", t: ["pirarucu"], f: "Fábula cômica sobre o abuso nas relações, com humor ácido" },
+          { d: "23/1", t: ["aguas de maio"], f: "Peça ambientada nas enchentes de 2024, no bairro Mathias Velho" },
+          { d: "23/1", t: ["ddd saltimbancos"], f: "Quatro artistas se abrigam num teatro após um apagão mundial" },
+          { d: "26/1", t: ["terapia de casal"], f: "Comédia sobre um casal diante do terapeuta, após dez anos juntos" },
+          { d: "26/1", t: ["yasmin love"], f: "Encontro da cultura flamenca com a música eletrônica e ritmos latinos" },
+          { d: "28/1", t: ["que gay sou eu"], f: "Autoficção de Zé Passos, entre risos, lembranças e canções" },
+          { d: "31/1", t: ["rhinocerontes"], f: "Sátira de Ionesco, vencedora do Açorianos 2025 de melhor espetáculo" },
+          { d: "16/12", t: ["transfiguracao da carne viva"], f: "Curta exibido na 21ª Mostra Unisinos de Cinema, com entrada franca" },
+          { d: "15/12", t: ["cine bancarios"], f: "Em cartaz o documentário Alucinação, sobre o disco de Belchior" },
+          { d: "16/12", t: ["cine bancarios"], f: "Em cartaz o documentário Alucinação, sobre o disco de Belchior" },
+          { d: "15/12", t: ["cinemateca paulo amorim"], f: "Dez filmes em cartaz na cinesemana, nas salas da Cinemateca" },
+          { d: "16/12", t: ["cinemateca paulo amorim"], f: "Dez filmes em cartaz na cinesemana, nas salas da Cinemateca" },
+          { d: "20/12", t: ["cine cataventos"], f: "Sessão gratuita de cinema com o filme O Natal dos Muppets (1992)" },
+          { d: "17/12", t: ["pink floyd das antiga"], f: "Show com o repertório do Pink Floyd até 1972" },
+          { d: "18/12", t: ["memorial oliveira silveira"], f: "Reabre o memorial do poeta Oliveira Silveira, com show do Desagravo" },
+          { d: "16/12", t: ["orquestra filarmonica ufrgs"], f: "Regência de Carlos Völker-Fecher, com obras de Piazzolla e Gnattali" },
+          { d: "19/12", t: ["garimpa"], f: "Feira de moda vintage e autoral no Vila Flores, em data transferida" },
+          { d: "19/12", t: ["festival daora"], f: "Final do festival de música autoral pra artistas de 18 a 30 anos" },
+          { d: "14/12", t: ["trilhas da imagem"], f: "Exposição de fotografias e aquarelas, em cartaz até 16 de janeiro" },
+          { d: "16/1", t: ["mulheres de plastico"], f: "Dança-teatro sobre força e silenciamentos do universo feminino" },
+          { d: "26/1", t: ["eu khalo"], f: "Dança contemporânea a partir da imobilidade de Frida Kahlo" },
+          { d: "14/12", t: ["museu da ufrgs"], f: "A Força da Memória celebra 20 anos do livro de Irene Santos" },
+          { d: "14/12", t: ["museu de porto alegre"], f: "Mostra ao ar livre com fotografias de dez mulheres fotógrafas" },
+          { d: "16/12", t: ["ragas"], f: "Música clássica indiana: ragas da noite em sitar e tabla" },
+          { d: "17/12", t: ["brasilidades"], f: "Um passeio pelos ritmos e pelas canções da música brasileira" },
+          { d: "17/12", t: ["pequena biblioteca"], f: "Exposição coletiva com curadoria de Reginaldo Pujol Filho, no MAPA" },
+          { d: "18/12", t: ["geografias do samba rock"], f: "Show autoral que mapeia o samba rock e as musicalidades negras de POA" },
+          { d: "19/12", t: ["o que cabe no 30x30"], f: "Mostra beneficente com obras de mais de 100 artistas gaúchos" },
+          { d: "19/12", t: ["submarino jam"], f: "Jam psicodélica com Bruno Netto e Psychedelic STZ, na Casa Plural" },
+          { d: "20/12", t: ["forro do moreno"], f: "A noite começa com aula de forró e segue com show de Moreno Morais" },
+          { d: "15/12", t: ["terca lirica"], f: "Especial de Natal com 15 cantores líricos da Companhia de Ópera do RS" },
+          { d: "19/12", t: ["festival jambu"], f: "Festival de artes com feira, oficinas e música, em data transferida" },
+          { d: "16/12", t: ["horror nordestino"], f: "Bate-papo com Márcio Benjamin, autor do romance de horror Romaria" },
+          { d: "19/12", t: ["horrorcon"], f: "Debate sobre lobisomens e licantropia na literatura de horror" },
+          { d: "14/12", t: ["pintar para"], f: "Pinturas de Pamela Zorn sobre identidade e memória, nos últimos dias" },
+          { d: "14/12", t: ["musecom"], f: "GameRS conta a trajetória dos jogos digitais no Rio Grande do Sul" },
+          { d: "17/12", t: ["bingo beneficente"], f: "Última do ano do Jogo da Bicha, com performances e brechó drag" }
+        ];
+        function resumoDe(ev) {
+          var titulo = String(ev.evento || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          var mDia = String(ev.data || "").match(/(\d{1,2})/);
+          var mMes = String(ev.data || "").match(/\/\s*(\d{1,2})/);
+          if (!mDia || !mMes) return "";
+          var chave = parseInt(mDia[1], 10) + "/" + parseInt(mMes[1], 10);
+          for (var i = 0; i < RESUMOS.length; i++) {
+            var r = RESUMOS[i];
+            if (r.d !== chave) continue;
+            var ok = true;
+            for (var j = 0; j < r.t.length; j++) {
+              if (titulo.indexOf(r.t[j]) < 0) { ok = false; break; }
+            }
+            if (ok) return r.f;
+          }
+          return "";
+        }
+
         function renderAgenda() {
           var filtrados;
           if (filtroEspecial === "gratis") {
@@ -3766,6 +3903,7 @@
                  texto corre na coluna .card-corpo ao lado dela; sem
                  cartaz, o cartão segue exatamente como sempre foi */
               var cartaz = cartazDe(ev);
+              var resumo = resumoDe(ev);
               /* link do cartão inteiro: o link oficial do evento;
                  sem link oficial válido, vale a fonte quando ela
                  é uma URL — sem nenhum dos dois, o cartão segue
@@ -3784,6 +3922,7 @@
                 (ev.horario ? '<span class="hora">' + esc(semTravessao(ev.horario)) + '</span>' : '') +
                 (ev.categoria ? '<span class="cat ' + classeCategoria(ev.categoria) + '">' + esc(ev.categoria) + '</span>' : '') +
                 '</div><h3>' + esc(semTravessao(ev.evento)) + '</h3>' +
+                (resumo ? '<p class="resumo" style="margin:0">' + esc(semTravessao(resumo)) + '</p>' : '') +
                 (ev.local ? '<p class="local" style="margin:0">' + pinSVG + '<span>' + esc(semTravessao(ev.local)) + '</span></p>' : '') +
                 '<div class="card-foot">' +
                 (ev.entrada ? '<span class="entrada' + (ehLivre(ev.entrada) ? ' livre' : '') + '">' + esc(ev.entrada) + '</span>' : '') +
