@@ -445,7 +445,7 @@
            baixo do braço da foto e a última letra sumia */
         .hero-marca { gap: 5px; margin: 0 0 1px; }
         .hero-marca img { width: 23px; }
-        .hero-arroba { font-size: .72rem; letter-spacing: .11em; }
+        .hero-arroba { font-size: .8rem; letter-spacing: .11em; }
         /* a foto cresce um tanto na largura (116px → 134px) pra
            ALTURA dela alcançar a base da coluna do letreiro: com a
            foto menor, a coluna da marca + BLOGUEIRA CULTURAL era
@@ -476,7 +476,7 @@
            largura real dos três textos com a fonte reserva larga
            (a da auditoria, quando a fonte web não carrega), com
            folga dos dois lados */
-        .hero-meta span { font-size: .72rem; padding: 5px 9px; letter-spacing: 0; border-width: 1.5px; }
+        .hero-meta span { font-size: .8rem; padding: 5px 9px; letter-spacing: 0; border-width: 1.5px; }
         .hero-actions { margin: 16px 0 20px; }
         .hero-actions .btn { font-size: 1rem; min-height: 54px; text-align: center; }
         .mk-abertura { margin-top: 24px; padding: 22px 18px; gap: 14px; }
@@ -763,14 +763,14 @@
          verde acinzentado apagadinho — nada de sans pesado gritando
          em cima do título do evento; ocupa o espaço que sobra ao
          lado da etiqueta e quebra em no máximo duas linhazinhas */
-      .hora { font-weight: 400; font-size: .88rem; color: color-mix(in srgb, var(--verde-folha) 30%, var(--ink-soft) 55%, var(--surface) 15%); white-space: normal; overflow-wrap: break-word; word-break: normal; flex: 1 1 auto; min-width: 0; max-width: 100%; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .hora { font-weight: 400; font-size: .88rem; color: color-mix(in srgb, var(--verde-folha) 22%, var(--ink-soft) 68%, var(--surface) 10%); white-space: normal; overflow-wrap: break-word; word-break: normal; flex: 1 1 auto; min-width: 0; max-width: 100%; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       /* etiquetinha de categoria: é só TEXTO (decisão dela,
          14/12/2026) — segue no wash suave da cor dela, com o
          pontinho cheio ao lado, mas não clica nem filtra: quem
          filtra é a barra de filtros, e o cartão inteiro é que
          abre o evento */
       .cat {
-        margin-left: auto; font: inherit; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+        margin-left: auto; font: inherit; font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
         background: color-mix(in srgb, var(--cat-cor) 16%, var(--surface)); color: var(--cat-forte); padding: 4px 10px; border-radius: 999px; white-space: nowrap;
         overflow-wrap: normal; word-break: normal;
         max-width: 100%; flex: 0 0 auto; flex-shrink: 0; align-self: flex-start; min-width: 0; text-align: center;
@@ -794,7 +794,7 @@
          inteiro nos dados, é só a exibição que resume */
       .painel .card h3 { margin: 0; font-size: 0.95rem; font-weight: 500; line-height: 1.35; color: var(--ink-soft); overflow-wrap: anywhere; word-break: break-word; min-width: 0; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       .card .local { display: flex; gap: 7px; align-items: flex-start; color: color-mix(in srgb, var(--verde-folha) 16%, var(--ink-soft) 66%, var(--surface) 18%); font-weight: 400; font-size: .9rem; line-height: 1.5; min-width: 0; max-width: 100%; }
-      .card .local span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }
+      .card .local span { white-space: normal; overflow: hidden; min-width: 0; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
       .card .local svg { flex: none; margin-top: 3px; }
       .card-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 2px; min-width: 0; max-width: 100%; }
       /* cartão inteiro clicável pro link oficial do evento: o
@@ -1749,6 +1749,11 @@
       .form-intro { margin: 0 0 22px; color: var(--ink-soft); font-size: 1rem; }
       .form-intro strong { color: var(--ink); }
       .gform { display: grid; gap: 20px; }
+      /* o display grid da .gform vence o atributo hidden na
+         cascata: sem esta guarda, a bifurcação do seletor (8A)
+         marcava o formulário de evento como escondido sem ele
+         sumir da tela */
+      .gform[hidden] { display: none !important; }
       .grid2 { display: grid; gap: 20px; }
       @media (min-width: 720px) { .grid2 { grid-template-columns: 1fr 1fr; } }
       label.lbl, .gform fieldset legend { display: block; font-weight: 800; font-size: .98rem; margin-bottom: 7px; }
@@ -2188,7 +2193,7 @@
     </style>
   </head>
   <body>
-    <!-- PRÉVIA DE AJUSTES DE USUÁRIO · 13/12/2026 · NÃO PUBLICAR · página no ar não foi tocada -->
+    <!-- Página do link da bio da Blogueira Cultural · NO AR · fonte de trabalho em v2-proposta/ajustes-usuario (rodada 4 de UX aplicada em 14/12/2026) -->
     <div class="wrap">
 
       <!-- AS TRÊS PORTAS — navegação principal, sticky no topo:
@@ -2322,7 +2327,7 @@
               <li><b>Descobertas</b><span>Espetáculo bom não merece ficar só no boca a boca, né? Aqui ele chega em mais gente.</span></li>
               <li><b>Artistas</b><span>Quem faz a cena acontecer: nome, trajetória e processo, sem pressa.</span></li>
               <li><b>Bastidores</b><span>Ensaio, montagem, camarim. O trabalho que o público quase nunca vê, e que eu amo mostrar.</span></li>
-              <li><b>Agenda</b><span>O carrossel de curadoria da semana: o que assistir em Porto Alegre, toda semana, sem falta. É seleção minha, não é todo mundo que entra.</span></li>
+              <li><b>Agenda</b><span>O carrossel da semana: o que assistir em Porto Alegre, toda semana, sem falta. É seleção minha, não é todo mundo que entra.</span></li>
             </ul>
           </div>
         </div>
@@ -2381,7 +2386,7 @@
         <div class="curadoria-wrap">
           <div class="serv-gratis">
             <div class="serv-gratis-top">
-              <h3 class="serv-gratis-titulo">Carrossel de curadoria da semana</h3>
+              <h3 class="serv-gratis-titulo">Agenda da semana</h3>
               <span class="preco-livre">Gratuita</span>
             </div>
             <p>A divulgação na agenda é gratuita: tu envia o teu espetáculo, eu avalio e, se ele combina com a curadoria, entra na agenda da semana aqui no site.</p>
@@ -2391,7 +2396,7 @@
             <img src="assets/img-011.webp" alt="" loading="lazy" />
             <img src="assets/img-012.webp" alt="" loading="lazy" />
           </div>
-          <p class="curadoria-legenda">a curadoria da semana passada ficou assim</p>
+          <p class="curadoria-legenda">a agenda da semana passada ficou assim</p>
         </div>
 
         <div class="como-funciona">
@@ -2415,8 +2420,8 @@
             <fieldset class="tipo-decide">
               <legend>O que tu quer enviar?</legend>
               <div class="tipo-opts">
-                <label class="tipo-opt"><input type="radio" name="tipo-envio" value="pontual" checked /><span><b>Um evento pontual</b><span class="desc">Um espetáculo, uma data, uma temporada curta.</span></span></label>
-                <label class="tipo-opt"><input type="radio" name="tipo-envio" value="projeto" /><span><b>Um projeto inteiro</b><span class="desc">Temporada longa, festival, comunicação continuada: é com a ARDA.</span></span></label>
+                <label class="tipo-opt"><input type="radio" name="tipo-envio" value="pontual" checked /><span><b>Um evento pontual</b><span class="desc">Data marcada e quer público? Entra na agenda da semana, sem custo, e pode contratar outros formatos.</span></span></label>
+                <label class="tipo-opt"><input type="radio" name="tipo-envio" value="projeto" /><span><b>Um projeto inteiro</b><span class="desc">Quer acompanhar o projeto junto? É com a ARDA, com proposta.</span></span></label>
               </div>
             </fieldset>
             <div class="arda-intro" id="arda-intro" hidden>
@@ -2439,12 +2444,17 @@
               <div class="grid2">
                 <div>
                   <label class="lbl" for="f-datas">Datas e horários <span class="req" aria-hidden="true">*</span></label>
-                  <input type="text" id="f-datas" name="entry.1022577708" required placeholder="Ex.: 18 e 19/12, às 20h" />
+                  <input type="text" id="f-datas" name="entry.1022577708" required placeholder="Ex.: 18 e 19/12, às 20h · temporada: sex e sáb, 18 a 27/12, às 20h; dom às 18h" />
                 </div>
                 <div>
                   <label class="lbl" for="f-local">Local <span class="req" aria-hidden="true">*</span></label>
                   <input type="text" id="f-local" name="entry.1370690402" required />
                 </div>
+              </div>
+              <div>
+                <label class="lbl" for="f-drive">Cartaz ou material do espetáculo <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" inputmode="url" autocomplete="url" id="f-drive" name="entry.1885420927" required placeholder="Cola aqui o link do cartaz ou do material do teu espetáculo" />
+                <p class="form-ajuda">Cola o link do cartaz ou do material | pode ser o post do Instagram, um link do Drive, qualquer link. É o cartaz que ilustra o teu evento na agenda, por isso esse link é obrigatório.</p>
               </div>
               <div class="grid2">
                 <div>
@@ -2458,11 +2468,6 @@
               </div>
               <p class="form-ajuda">É pelo WhatsApp que eu te respondo. E o link da divulgação é o que abre quando a pessoa clica no teu evento na agenda: pode ser o link dos ingressos, a página oficial do evento ou o post no Instagram.</p>
               <div>
-                <label class="lbl" for="f-drive">Cartaz ou material do espetáculo <span class="req" aria-hidden="true">*</span></label>
-                <input type="text" inputmode="url" autocomplete="url" id="f-drive" name="entry.1885420927" required placeholder="Cola aqui o link do cartaz ou do material do teu espetáculo" />
-                <p class="form-ajuda">Cola o link do cartaz ou do material | pode ser o post do Instagram, um link do Drive, qualquer link. É o cartaz que ilustra o teu evento na agenda, por isso esse link é obrigatório.</p>
-              </div>
-              <div>
                 <label class="lbl" for="f-sinopse">Sinopse curta <span class="req" aria-hidden="true">*</span></label>
                 <textarea id="f-sinopse" name="entry.587315162" required placeholder="Conta em poucas linhas do que é o teu espetáculo"></textarea>
               </div>
@@ -2471,7 +2476,7 @@
                 <div class="detalhes-corpo">
                   <div>
                     <label class="lbl" for="f-email">Teu e-mail <span class="cond-note">(opcional)</span></label>
-                    <input type="email" id="f-email" name="entry.587063828" autocomplete="email" placeholder="Ex.: teu@email.com" />
+                    <input type="text" inputmode="email" id="f-email" name="entry.587063828" autocomplete="email" placeholder="Ex.: teu@email.com" />
                     <p class="form-ajuda">Reserva: se o número do WhatsApp não completar, é por ele que eu te acho.</p>
                   </div>
                   <fieldset data-grupo="formatos-a">
@@ -2498,11 +2503,10 @@
                 <input type="text" name="entry.74198307" value="" />
                 <input type="text" name="entry.1486724345" value="" />
               </div>
-              <p class="erro-envio" id="erro-envio-evento" role="alert">Não consegui enviar agora | confere a tua conexão e tenta de novo. Se persistir, usa o formulário original no link abaixo.</p>
+              <p class="erro-envio" id="erro-envio-evento" role="alert">Não consegui enviar agora | confere a tua conexão e tenta de novo. Se persistir, usa o <a href="https://forms.gle/pvwMqejBXZYKLTqi9" target="_blank" rel="noopener">formulário original</a>.</p>
               <button class="submit" type="submit" id="btn-enviar-evento">Enviar para divulgação</button>
             </form>
             <p class="form-cuidado">Teu contato fica só comigo, é só pra eu te responder sobre o teu evento.</p>
-            <p class="orig"><a href="https://forms.gle/pvwMqejBXZYKLTqi9" target="_blank" rel="noopener">Prefere o formulário original?</a></p>
           </div>
           <div class="sucesso" id="sucesso-evento" role="status">
             <span class="check" aria-hidden="true">
@@ -2538,7 +2542,7 @@
             </ol>
           </div>
 
-          <p class="curadoria-linha"><strong>O carrossel de curadoria da semana é escolha minha, e não é todo mundo que entra.</strong> O vídeo só do teu espetáculo é um trabalho encomendado, feito exclusivamente pra ti.</p>
+          <p class="curadoria-linha"><strong>O carrossel da semana é escolha minha, e não é todo mundo que entra.</strong> O vídeo só do teu espetáculo é um trabalho encomendado, feito exclusivamente pra ti.</p>
 
           <p class="desejo-intro">Clica na frase que tu diria pra mim. Cada uma abre um jeito diferente de a Blogueira entrar no teu espetáculo:</p>
 
@@ -2768,6 +2772,7 @@
           <b>5.448</b>
           <p>visualizações vieram de <strong>não seguidores</strong> nos últimos 28 dias. O conteúdo circula além da base e apresenta a tua marca pra gente nova, que é exatamente quem uma marca precisa alcançar.</p>
         </div>
+        <p class="fonte-dados">Fonte: insights da conta @blogueiracultural no Instagram. Janela de 28 dias: 08/11 a 06/12/2026.</p>
 
         <div class="painel-grid">
           <div class="painel">
@@ -3607,7 +3612,17 @@
           { d: "15/12", t: ["terca lirica"], img: "assets/img-169.webp" },
           { d: "19/12", t: ["superguidis"], img: "assets/img-170.webp" },
           { d: "17/12", t: ["fabao"], img: "assets/img-171.webp" },
-          { d: "18/12", t: ["izmalia"], img: "assets/img-172.webp" }
+          { d: "18/12", t: ["izmalia"], img: "assets/img-172.webp" },
+          /* leva de 14/12/2026 (4ª rodada): programação dos cinemas
+             da cinesemana 10 a 16/12 (posts oficiais de
+             @cinematecapauloamorim e @cinebancarios) e a arte do
+             Reverb Poesia da página do evento no Destino POA —
+             registradas em fontes-fotos-eventos.md */
+          { d: "15/12", t: ["cinemateca paulo amorim"], img: "assets/img-173.webp" },
+          { d: "16/12", t: ["cinemateca paulo amorim"], img: "assets/img-173.webp" },
+          { d: "15/12", t: ["cine bancarios"], img: "assets/img-174.webp" },
+          { d: "16/12", t: ["cine bancarios"], img: "assets/img-174.webp" },
+          { d: "18/12", t: ["reverb poesia"], img: "assets/img-175.webp" }
         ];
         function cartazDe(ev) {
           var titulo = String(ev.evento || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -4752,7 +4767,7 @@
             sucessoTitulo: "Projeto enviado pra ARDA! A Rafa te responde pelo contato que tu deixaste.",
             sucessoTexto: "Obrigada! A ARDA lê cada projeto com calma e volta pra ti pra combinar os próximos passos.",
             outra: "Enviar outro projeto pra ARDA",
-            mensagemPh: "Conta do teu projeto: o que é, pra quando, se é temporada ou festival, e o que tu precisa de comunicação do começo ao fim"
+            mensagemPh: "Me conta: o que é o projeto, quando acontece (ou o período) e o que tu precisa."
           }
         };
         function aplicarModoProposta(modo) {
@@ -4928,20 +4943,26 @@
       })();
     </script>
     <script>
-      /* DECISÃO DO FORMULÁRIO DE EVENTO — no início do formulário a
-         pessoa escolhe: evento pontual (o formulário segue normal,
-         sem ARDA) ou projeto inteiro (aparece ali mesmo a
-         apresentação leve da ARDA, com o botão "Falar com a ARDA",
-         que abre o formulário de propostas no modo ARDA) */
+      /* DECISÃO DO FORMULÁRIO DE EVENTO — bifurcação REAL (decisão
+         dela, 4ª rodada de UX, 14/12/2026): no início do formulário
+         a pessoa escolhe: evento pontual (o formulário segue normal,
+         sem ARDA) ou projeto inteiro (o formulário de evento SOME e
+         fica só a apresentação da ARDA, com o botão "Falar com a
+         ARDA", que abre o formulário de propostas no modo ARDA);
+         voltar pra pontual traz o formulário de volta */
       (function () {
         "use strict";
         var radios = document.querySelectorAll('input[name="tipo-envio"]');
         var intro = document.getElementById("arda-intro");
+        var form = document.getElementById("gform-evento");
+        var cuidado = document.querySelector("#form-area-evento .form-cuidado");
         if (!radios.length || !intro) return;
         function atualizar() {
           var projeto = false;
           radios.forEach(function (r) { if (r.checked && r.value === "projeto") projeto = true; });
           intro.hidden = !projeto;
+          if (form) form.hidden = projeto;
+          if (cuidado) cuidado.hidden = projeto;
         }
         radios.forEach(function (r) { r.addEventListener("change", atualizar); });
         atualizar();
