@@ -811,7 +811,7 @@
          comum e fica SOB o overlay: o toque nela abre o evento,
          que nem no resto do cartão */
       .card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
-      .card .fonte, .card .link-oficial { position: relative; z-index: 2; }
+      .card .fonte, .card .link-oficial, .card .card-acao { position: relative; z-index: 2; }
       .card--clicavel { cursor: pointer; transition: box-shadow .15s ease, border-color .15s ease; }
       .card--clicavel:hover, .card--clicavel:focus-within { box-shadow: 0 6px 18px rgba(18, 18, 16, .13); border-color: color-mix(in srgb, var(--cat-cor) 55%, var(--line)); }
       .card-link:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
@@ -856,6 +856,46 @@
         background: var(--surface-2); color: var(--ink-soft);
         border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; white-space: nowrap;
       }
+      /* selo "último fim de semana" (decisão dela, 14/12/2026):
+         irmão do "já passou", no mesmo formato de pílula, mas no
+         verde da casa — marca o evento cuja ÚLTIMA data cai na
+         sexta, no sábado ou no domingo da semana corrente */
+      .selo-ultimo {
+        display: inline-flex; align-items: center; flex: none;
+        font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+        background: color-mix(in srgb, var(--verde-folha) 16%, var(--surface));
+        color: var(--verde-mata);
+        border: 1px solid color-mix(in srgb, var(--verde-folha) 45%, var(--surface));
+        padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+      }
+      /* ações do cartão (decisão dela, 14/12/2026): "Adicionar ao
+         calendário" e "Compartilhar" discretos no rodapé, no mesmo
+         espírito do link "Fonte do evento" — texto simples, sem
+         botão-monstro, por cima do link do cartão inteiro */
+      .card-acao {
+        font: inherit; font-size: .8rem; font-weight: 600; color: var(--azul-mudo);
+        background: none; border: none; cursor: pointer;
+        text-decoration: underline; text-underline-offset: 3px;
+        padding: 4px 2px; white-space: nowrap;
+      }
+      .card-acao:hover { color: var(--verde-mata); }
+      .card-acao:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      /* aviso discreto do compartilhar por cópia, no mesmo espírito
+         do "Link copiado!" do fecho da agenda */
+      .share-ok-lista { margin: 12px 0 0; font-weight: 700; font-size: .9rem; color: var(--verde-mata); text-align: center; }
+      .share-ok-lista[hidden] { display: none; }
+      /* seletor de local (decisão dela, 14/12/2026, NO LUGAR do
+         filtro por bairro, que ela rejeitou): fileira discreta
+         junto dos filtros, pílula larga no espírito da busca */
+      .agenda-local { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 8px; }
+      .agenda-local label { font-weight: 700; font-size: .9rem; color: var(--ink-soft); flex: none; }
+      .agenda-local select {
+        font: inherit; font-size: .92rem; font-weight: 600; color: var(--ink);
+        min-height: 44px; padding: 8px 14px; border-radius: 999px;
+        border: 2px solid var(--ink); background: transparent;
+        flex: 1 1 220px; min-width: 0; max-width: 100%; cursor: pointer;
+      }
+      .agenda-local select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
       /* dia encerrado: o cabeçalho segue visível, um tantinho apagado,
          e os cartões começam recolhidos — nada some da página */
       .dia--passado .cal, .dia--passado .dia-head .data { opacity: .72; }
@@ -2022,6 +2062,17 @@
         .cal { background: var(--surface-2); box-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
         .cal-mes { background: #96453A; }
         .selo-passou { background: var(--surface-2); }
+        /* selo "último fim de semana" no escuro: wash verde mais
+           presente e nome em verde folha clareado, que nem a
+           entrada livre */
+        .selo-ultimo {
+          background: color-mix(in srgb, var(--verde-folha) 26%, var(--surface));
+          border-color: color-mix(in srgb, var(--verde-folha) 48%, var(--surface));
+          color: #BCD6A8;
+        }
+        .card-acao { color: #A3B0D4; }
+        .card-acao:hover { color: var(--areia); }
+        .share-ok-lista { color: var(--areia); }
         /* entrada livre: wash verdinho mais presente, nome em verde
            folha clareado */
         .entrada.livre {
@@ -2275,9 +2326,20 @@
         </div>
         <div class="filtros" role="group" aria-label="Filtrar a agenda" id="filtros"></div>
         <div class="filtros filtros-mais" role="group" aria-label="Mais filtros da agenda" id="filtros-mais" hidden></div>
+        <!-- filtro por LOCAL (decisão dela, 14/12/2026, no lugar do
+             filtro por bairro, que ela rejeitou): as casas presentes
+             nos eventos carregados, com mais eventos primeiro;
+             filtra junto com a busca e as pílulas de categoria -->
+        <div class="agenda-local">
+          <label for="filtro-local">Local</label>
+          <select id="filtro-local">
+            <option value="">Todos os locais</option>
+          </select>
+        </div>
         <span class="agenda-fresh" id="agenda-fresh" hidden></span>
         <p class="agenda-status" id="agenda-status" role="status">Carregando a agenda…</p>
         <div id="agenda-lista"><div class="skel" aria-hidden="true"><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div></div></div>
+        <p class="share-ok-lista" id="share-ok-evento" role="status" hidden>Texto copiado! Agora é só colar onde tu quiser.</p>
         <span class="sr-live" id="agenda-live" role="status" aria-live="polite"></span>
         <div class="agenda-mais" id="agenda-mais" hidden>
           <button type="button" class="btn" id="btn-mostrar-mais">Mostrar mais dias</button>
@@ -2970,6 +3032,16 @@
            (minúsculo, sem acento); vazio = sem busca. Combina
            com o filtro de categoria e com os atalhos */
         var buscaAtual = "";
+        /* filtro por LOCAL (decisão dela, 14/12/2026, no lugar do
+           filtro por bairro, que ela rejeitou): a chave normalizada
+           da casa escolhida no seletor; "" = todos os locais.
+           Combina com a busca e com as pílulas de categoria */
+        var localAtual = "";
+        /* ações dos cartões da renderização corrente (Adicionar ao
+           calendário e Compartilhar): cada cartão com ação guarda
+           aqui os dados dela e o botão carrega só o índice — a
+           lista é refeita a cada renderAgenda */
+        var acoesCartao = [];
         /* recorte de intenção dos atalhos: null, "fds" (fim de
            semana) ou "gratis" — convive com o filtro de categoria
            e tem precedência sobre ele */
@@ -3148,6 +3220,318 @@
           return ultimo;
         }
 
+        /* ---------- datas de um evento: ocorrências, selo e calendário ----------
+           tudo deriva SOMENTE dos dados do próprio evento no retrato
+           (ou na planilha ao vivo): a Data dele, as datas citadas
+           entre parênteses no Horário ("(18 e 19/12)", "(14 a
+           19/12)"), a faixa de dias da semana do rótulo Dia e a data
+           de encerramento quando o Horário diz "até DD/MM" */
+
+        /* nome da casa de um evento: o Local traz "Casa | endereço";
+           a casa é o trecho antes do travessão (ou, sem travessão,
+           antes da primeira vírgula, sem o parêntese do endereço) */
+        function nomeLocal(local) {
+          var s = String(local || "").trim();
+          if (!s) return "";
+          if (/^vários pontos/i.test(s)) return "Vários pontos de Porto Alegre";
+          var partes = s.split(/\s+[—–-]\s+/);
+          var nome = partes[0].trim();
+          if (partes.length === 1) {
+            nome = nome.replace(/\s*\([^)]*\)\s*$/, "").trim();
+            if (nome.indexOf(",") >= 0 && nome.indexOf("(") < 0) nome = nome.split(",")[0].trim();
+          }
+          return nome || s;
+        }
+        /* ano de uma data citada só com dia e mês, relativo à data
+           base do próprio evento (dez → jan vira o ano) */
+        function anoRelativo(base, mes) {
+          if (base.mes === 12 && mes === 1) return base.ano + 1;
+          if (base.mes === 1 && mes === 12) return base.ano - 1;
+          return base.ano;
+        }
+        /* a Data do evento ("DD/MM/AAAA" ou "DD/MM") como objeto */
+        function dataBaseDoEvento(ev, agora) {
+          var m = String(ev.data || "").match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
+          if (!m) return null;
+          var mes = parseInt(m[2], 10), dia = parseInt(m[1], 10);
+          var ano = m[3] ? parseInt(m[3], 10) : (agora.mes === 12 && mes === 1 ? agora.ano + 1 : (agora.mes === 1 && mes === 12 ? agora.ano - 1 : agora.ano));
+          if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+          return { ano: ano, mes: mes, dia: dia, num: numeroData(ano, mes, dia) };
+        }
+        /* lê uma lista de datas do tipo "28 e 29/01", "31/01, 01 e
+           02/02" ou "14 a 19/12" e devolve os números de data;
+           formato fora do esperado devolve null e a lista é
+           ignorada. Dia solto herda o mês da data completa seguinte
+           da lista (ou da anterior, ou o da data base) */
+        function datasDaLista(txt, base) {
+          var brutos = txt.split(/,|\s+e\s+/);
+          var partes = [];
+          for (var i = 0; i < brutos.length; i++) {
+            var p = brutos[i].trim();
+            if (p) partes.push(p);
+          }
+          if (!partes.length) return null;
+          var tokens = [];
+          for (var j = 0; j < partes.length; j++) {
+            var t = partes[j];
+            var mF = t.match(/^(\d{1,2})(?:\/(\d{1,2}))?\s+a\s+(\d{1,2})(?:\/(\d{1,2}))?$/);
+            if (mF) {
+              var fd1 = parseInt(mF[1], 10), fm1 = mF[2] ? parseInt(mF[2], 10) : null;
+              var fd2 = parseInt(mF[3], 10), fm2 = mF[4] ? parseInt(mF[4], 10) : null;
+              if (fm2 === null) fm2 = fm1;
+              if (fm1 === null) fm1 = fm2;
+              if (fm1 === null || fm2 === null) return null;
+              tokens.push({ faixa: true, d1: fd1, m1: fm1, d2: fd2, m2: fm2 });
+              continue;
+            }
+            var mD = t.match(/^(\d{1,2})\/(\d{1,2})$/);
+            if (mD) { tokens.push({ dia: parseInt(mD[1], 10), mes: parseInt(mD[2], 10) }); continue; }
+            var mS = t.match(/^(\d{1,2})$/);
+            if (mS) { tokens.push({ dia: parseInt(mS[1], 10), mes: null }); continue; }
+            return null;
+          }
+          var achados = [];
+          tokens.forEach(function (tk, idx) {
+            if (tk.faixa) {
+              var ini = numeroData(anoRelativo(base, tk.m1), tk.m1, tk.d1);
+              var anoFim = anoRelativo(base, tk.m2);
+              var fim = numeroData(anoFim, tk.m2, tk.d2);
+              if (fim < ini) fim = numeroData(anoFim + 1, tk.m2, tk.d2);
+              for (var n = ini, guarda = 0; n <= fim && guarda < 62; guarda++) {
+                achados.push(n);
+                n = somarDiasNumero(n, 1);
+              }
+              return;
+            }
+            var mes = tk.mes;
+            if (mes === null) {
+              for (var k = idx + 1; k < tokens.length && mes === null; k++) {
+                if (tokens[k].mes) mes = tokens[k].mes;
+                else if (tokens[k].faixa) mes = tokens[k].m2;
+              }
+              if (mes === null) {
+                for (var k2 = idx - 1; k2 >= 0 && mes === null; k2--) {
+                  if (tokens[k2].mes) mes = tokens[k2].mes;
+                  else if (tokens[k2].faixa) mes = tokens[k2].m2;
+                }
+              }
+              if (mes === null) mes = base.mes;
+            }
+            achados.push(numeroData(anoRelativo(base, mes), mes, tk.dia));
+          });
+          return achados;
+        }
+        /* as datas do CARTÃO: a Data dele + as datas citadas entre
+           parênteses no Horário + a faixa de dias da semana do
+           rótulo Dia quando ela parte da Data (o mesmo espírito do
+           intervaloDoGrupo; exposição "em cartaz" não entra nessa
+           extensão, porque o rótulo dela é horário de visitação,
+           não dia de sessão) */
+        function datasDoCartao(ev, agora) {
+          var base = dataBaseDoEvento(ev, agora);
+          if (!base) return [];
+          var set = {};
+          set[base.num] = true;
+          var h = String(ev.horario || "");
+          var grupos = h.match(/\(([^)]*)\)/g) || [];
+          var achouParen = false;
+          grupos.forEach(function (g) {
+            var conteudo = g.slice(1, -1).split(";")[0].trim();
+            if (!/^[\d\s\/,ea]+$/.test(conteudo) || conteudo.indexOf("/") < 0) return;
+            var lst = datasDaLista(conteudo, base);
+            if (lst && lst.length) {
+              achouParen = true;
+              lst.forEach(function (n) { set[n] = true; });
+            }
+          });
+          if (!achouParen && !/em cartaz/i.test(h)) {
+            var rotulo = normTxt(ev.dia || "");
+            var mrot = rotulo.match(/\b(segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom)(?:-feira)?\s+a\s+(segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom)(?:-feira)?\b/);
+            if (mrot) {
+              var iniSem = SEMANA_NUM[mrot[1]], fimSem = SEMANA_NUM[mrot[2]];
+              if (iniSem !== undefined && fimSem !== undefined && diaDaSemanaNumero(base.num) === iniSem) {
+                var salto = (fimSem - iniSem + 7) % 7;
+                for (var d = 1; d <= salto; d++) set[somarDiasNumero(base.num, d)] = true;
+              }
+            }
+          }
+          return Object.keys(set).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return a - b; });
+        }
+        /* data de encerramento quando o Horário diz "até DD/MM":
+           é o caso da exposição em cartaz que termina — a última
+           data dela é esse dia, não o da abertura */
+        function dataAteDoEvento(ev, agora) {
+          var base = dataBaseDoEvento(ev, agora);
+          if (!base) return null;
+          var m = String(ev.horario || "").toLowerCase().match(/at[eé]\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
+          if (!m) return null;
+          var mes = parseInt(m[2], 10);
+          var ano = m[3] ? parseInt(m[3], 10) : anoRelativo(base, mes);
+          return numeroData(ano, mes, parseInt(m[1], 10));
+        }
+        /* ocorrências de cada evento da agenda inteira, agrupadas
+           pelo título: quantas datas ele tem e qual é a última.
+           É daqui que sai o selo "último fim de semana" */
+        function ocorrenciasPorEvento(agora) {
+          var mapa = {};
+          eventos.forEach(function (ev) {
+            var k = normTxt(ev.evento);
+            if (!mapa[k]) mapa[k] = {};
+            datasDoCartao(ev, agora).forEach(function (n) { mapa[k][n] = true; });
+            var ate = dataAteDoEvento(ev, agora);
+            if (ate !== null) mapa[k][ate] = true;
+          });
+          var res = {};
+          Object.keys(mapa).forEach(function (k) {
+            var ds = Object.keys(mapa[k]).map(function (x) { return parseInt(x, 10); }).sort(function (a, b) { return a - b; });
+            res[k] = { total: ds.length, ultima: ds[ds.length - 1] };
+          });
+          return res;
+        }
+        /* horários de sessão do cartão, pras ocorrências do arquivo
+           de calendário: devolve [{num, ini, fim}] SÓ com datas de
+           hoje em diante e SÓ quando o Horário traz um horário de
+           sessão definido. "A confirmar", "em cartaz", faixa de
+           visitação e texto sem horário ficam sem botão: horário
+           nenhum é inventado */
+        function horariosDoCartao(ev, agora) {
+          var h = String(ev.horario || "");
+          if (!h) return [];
+          var hn = normTxt(h);
+          if (/^(em cartaz|ao longo|ultimos dias|ate)\b/.test(hn)) return [];
+          var base = dataBaseDoEvento(ev, agora);
+          if (!base) return [];
+          var hojeNum = numeroData(agora.ano, agora.mes, agora.dia);
+          function horaMin(hh, mm) { var H = parseInt(hh, 10); if (H > 23) return null; return H * 60 + (mm ? parseInt(mm, 10) : 0); }
+          /* trechos com horário próprio: "20h (23/01) e 19h (24/01)",
+             "13h30 às 17h30 (15/12)" — cada um vale pras datas dele */
+          var segmentos = [];
+          var reSeg = /(\d{1,2})\s*h(?:\s*([0-5]\d))?(?:\s*(?:às|–|—|-)\s*(\d{1,2})\s*h(?:\s*([0-5]\d))?)?\s*\(([^)]*)\)/g;
+          var m;
+          while ((m = reSeg.exec(h)) !== null) {
+            var conteudo = m[5].split(";")[0].trim();
+            if (!/^[\d\s\/,ea]+$/.test(conteudo) || conteudo.indexOf("/") < 0) continue;
+            var lstSeg = datasDaLista(conteudo, base);
+            if (!lstSeg || !lstSeg.length) continue;
+            var iniSeg = horaMin(m[1], m[2]);
+            if (iniSeg === null) continue;
+            var fimSeg = m[3] !== undefined ? horaMin(m[3], m[4]) : null;
+            if (fimSeg === null || fimSeg <= iniSeg) fimSeg = iniSeg + 120;
+            segmentos.push({ datas: lstSeg, ini: iniSeg, fim: fimSeg });
+          }
+          var ocs = [];
+          var vistos = {};
+          function empurra(num, ini, fim) {
+            if (num < hojeNum) return;
+            var chave = num + "|" + ini;
+            if (vistos[chave]) return;
+            vistos[chave] = true;
+            ocs.push({ num: num, ini: ini, fim: fim });
+          }
+          if (segmentos.length) {
+            segmentos.forEach(function (sg) {
+              sg.datas.forEach(function (n) { empurra(n, sg.ini, sg.fim); });
+            });
+            /* a Data do cartão fora dos trechos entra com o
+               primeiro horário do texto */
+            var cobertas = {};
+            segmentos.forEach(function (sg) { sg.datas.forEach(function (n) { cobertas[n] = true; }); });
+            if (!cobertas[base.num]) {
+              var iniBase = primeiroHorario(h);
+              if (iniBase !== null) empurra(base.num, iniBase.ini, iniBase.fim);
+            }
+          } else {
+            var prim = primeiroHorario(h);
+            if (prim === null) return [];
+            datasDoCartao(ev, agora).forEach(function (n) { empurra(n, prim.ini, prim.fim); });
+          }
+          ocs.sort(function (a, b) { return a.num !== b.num ? a.num - b.num : a.ini - b.ini; });
+          return ocs;
+        }
+        /* primeiro horário do texto e, quando ele abre uma faixa
+           ("11h às 19h", "9h–19h"), o fim dela; sem faixa, a sessão
+           ganha 2h de duração padrão */
+        function primeiroHorario(h) {
+          var mt = h.match(/(\d{1,2})\s*h(?:\s*([0-5]\d))?|(\d{1,2}):([0-5]\d)/);
+          if (!mt) return null;
+          var ini;
+          if (mt[1] !== undefined) { if (parseInt(mt[1], 10) > 23) return null; ini = parseInt(mt[1], 10) * 60 + (mt[2] ? parseInt(mt[2], 10) : 0); }
+          else { if (parseInt(mt[3], 10) > 23) return null; ini = parseInt(mt[3], 10) * 60 + parseInt(mt[4], 10); }
+          var resto = h.slice(mt.index + mt[0].length);
+          var mf = resto.match(/^\s*(?:às|–|—|-)\s*(?:(\d{1,2})\s*h(?:\s*([0-5]\d))?|(\d{1,2}):([0-5]\d))/);
+          var fim = null;
+          if (mf) {
+            if (mf[1] !== undefined) { if (parseInt(mf[1], 10) <= 23) fim = parseInt(mf[1], 10) * 60 + (mf[2] ? parseInt(mf[2], 10) : 0); }
+            else if (parseInt(mf[3], 10) <= 23) fim = parseInt(mf[3], 10) * 60 + parseInt(mf[4], 10);
+          }
+          if (fim === null || fim <= ini) fim = ini + 120;
+          return { ini: ini, fim: fim };
+        }
+        /* monta o .ics do evento: um VEVENT por ocorrência, horário
+           de Porto Alegre convertido pra UTC (a cidade não tem
+           horário de verão desde 2019, é UTC-3 o ano todo) */
+        function montarICS(titulo, local, ocs) {
+          function pad(n) { return (n < 10 ? "0" : "") + n; }
+          function fmtUTC(num, min) {
+            var ano = Math.floor(num / 10000), mes = Math.floor(num / 100) % 100, dia = num % 100;
+            var d = new Date(Date.UTC(ano, mes - 1, dia) + (min + 180) * 60000);
+            return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + "T" + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + "00Z";
+          }
+          function escICS(s) {
+            return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+          }
+          var agoraD = new Date();
+          var stamp = agoraD.getUTCFullYear() + pad(agoraD.getUTCMonth() + 1) + pad(agoraD.getUTCDate()) + "T" + pad(agoraD.getUTCHours()) + pad(agoraD.getUTCMinutes()) + pad(agoraD.getUTCSeconds()) + "Z";
+          var linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PROD:-//Blogueira Cultural//Agenda//PT-BR", "CALSCALE:GREGORIAN"];
+          ocs.forEach(function (oc, i) {
+            linhas.push("BEGIN:VEVENT");
+            linhas.push("UID:blogueira-" + oc.num + "-" + oc.ini + "-" + i + "@blogueiracultural");
+            linhas.push("DTSTAMP:" + stamp);
+            linhas.push("DTSTART:" + fmtUTC(oc.num, oc.ini));
+            linhas.push("DTEND:" + fmtUTC(oc.num, oc.fim));
+            linhas.push("SUMMARY:" + escICS(titulo));
+            if (local) linhas.push("LOCATION:" + escICS(local));
+            linhas.push("DESCRIPTION:" + escICS("Na agenda da Blogueira Cultural: https://is.gd/blogueiracultural"));
+            linhas.push("END:VEVENT");
+          });
+          linhas.push("END:VCALENDAR");
+          return linhas.join("\r\n");
+        }
+        function baixarICS(titulo, conteudo) {
+          var slug = normTxt(titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "evento";
+          var blob = new Blob([conteudo], { type: "text/calendar;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = slug + ".ics";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        }
+        /* texto curto do compartilhar por evento: nome + data +
+           a agenda, com o link curto de sempre */
+        function textoCompartilharEvento(ev, agora) {
+          var base = dataBaseDoEvento(ev, agora);
+          var dataCurta = base ? base.dia + "/" + base.mes : "";
+          return semTravessao(ev.evento || "") + (dataCurta ? " · " + dataCurta : "") + " na agenda da Blogueira Cultural: https://is.gd/blogueiracultural";
+        }
+        /* as casas presentes nos eventos carregados, com mais
+           eventos primeiro — é a lista do seletor de local */
+        function locaisDaAgenda() {
+          var mapa = {};
+          eventos.forEach(function (ev) {
+            var nome = nomeLocal(ev.local);
+            if (!nome) return;
+            var k = normTxt(nome);
+            if (!mapa[k]) mapa[k] = { chave: k, nome: nome, n: 0 };
+            mapa[k].n++;
+          });
+          return Object.keys(mapa).map(function (k) { return mapa[k]; }).sort(function (a, b) {
+            return b.n !== a.n ? b.n - a.n : a.nome.localeCompare(b.nome);
+          });
+        }
+
         /* ---------- filtros das categorias REAIS da agenda ----------
            as categorias nomeadas só viram pílula se estiverem nos
            dados; categoria composta ("Teatro/Burlesco") casa com
@@ -3308,6 +3692,27 @@
               });
               if (temOutro) maisEl.appendChild(botaoCategoria("Outro"));
             }
+          }
+
+          /* seletor de local: as casas dos eventos carregados,
+             com mais eventos primeiro; se a casa escolhida sumiu
+             dos dados novos, o filtro volta pra "todos" */
+          var localSel = document.getElementById("filtro-local");
+          if (localSel) {
+            var casas = locaisDaAgenda();
+            if (localAtual && !casas.some(function (c) { return c.chave === localAtual; })) localAtual = "";
+            localSel.innerHTML = "";
+            var optTodos = document.createElement("option");
+            optTodos.value = "";
+            optTodos.textContent = "Todos os locais";
+            localSel.appendChild(optTodos);
+            casas.forEach(function (c) {
+              var o = document.createElement("option");
+              o.value = c.chave;
+              o.textContent = c.nome + " (" + c.n + ")";
+              localSel.appendChild(o);
+            });
+            localSel.value = localAtual;
           }
         }
 
@@ -3820,6 +4225,7 @@
         }
 
         function renderAgenda() {
+          acoesCartao = [];
           var filtrados;
           if (filtroEspecial === "gratis") {
             filtrados = eventos.filter(function (ev) { return ehLivre(ev.entrada); });
@@ -3835,12 +4241,19 @@
           if (buscaAtual) {
             filtrados = filtrados.filter(function (ev) { return normTxt(ev.evento).indexOf(buscaAtual) !== -1; });
           }
+          /* o filtro por local entra junto, por cima do recorte
+             ativo: só fica o evento da casa escolhida */
+          if (localAtual) {
+            filtrados = filtrados.filter(function (ev) { return normTxt(nomeLocal(ev.local)) === localAtual; });
+          }
           if (!filtrados.length) {
             listaEl.innerHTML = buscaAtual
               ? '<div class="vazio">Nenhum evento com esse nome por enquanto. Limpa a busca pra ver a agenda inteira.</div>'
+              : (localAtual
+              ? '<div class="vazio">Nenhum evento neste local por enquanto. Escolhe "Todos os locais" pra ver a agenda inteira.</div>'
               : (filtroEspecial
               ? '<div class="vazio">Nenhum evento neste recorte por enquanto. Toca em Todas pra ver a agenda inteira.</div>'
-              : '<div class="vazio">Nenhum evento nesta categoria por enquanto. Volte em breve | a agenda é atualizada toda semana.</div>');
+              : '<div class="vazio">Nenhum evento nesta categoria por enquanto. Volte em breve | a agenda é atualizada toda semana.</div>'));
             anunciarLista(0);
             mostrarBotaoMais(false);
             return;
@@ -3916,6 +4329,28 @@
                  mas visível na lista */
               var ultimoMin = ultimoHorarioMin(ev.horario);
               var passou = diaPassado || (diaHoje && ultimoMin !== null && ultimoMin < agora.minutos);
+              /* selo "último fim de semana" (decisão dela,
+                 14/12/2026): o evento tem 2 ou mais datas, a última
+                 cai na sexta, no sábado ou no domingo DESTA semana
+                 e não tem ocorrência depois; o selo entra no cartão
+                 que carrega essa última data (o da última sessão,
+                 o da exposição que fecha no domingo) */
+              var infoEv = ocorrencias[normTxt(ev.evento)];
+              var temSeloUltimo = false;
+              if (infoEv && infoEv.total >= 2 && (infoEv.ultima === sexNum || infoEv.ultima === sabNum || infoEv.ultima === domNum)) {
+                temSeloUltimo = datasDoCartao(ev, agora).indexOf(infoEv.ultima) >= 0 || dataAteDoEvento(ev, agora) === infoEv.ultima;
+              }
+              /* ações do cartão (decisão dela, 14/12/2026):
+                 Compartilhar sempre; Adicionar ao calendário só
+                 com horário de sessão definido e data por vir */
+              var ocsCal = horariosDoCartao(ev, agora);
+              var acaoIdx = acoesCartao.length;
+              acoesCartao.push({
+                titulo: semTravessao(ev.evento),
+                local: semTravessao(ev.local || ""),
+                ocs: ocsCal,
+                texto: textoCompartilharEvento(ev, agora)
+              });
               html += '<article class="card ' + classeCategoria(ev.categoria) + (cartaz ? ' card--foto' : '') + (passou ? ' card--passou' : '') + (linkCartao ? ' card--clicavel' : '') + '">' +
                 (cartaz ? '<img class="card-foto" src="' + cartaz + '" alt="Cartaz de ' + esc(semTravessao(ev.evento)) + '" loading="lazy" decoding="async" /><div class="card-corpo">' : '') +
                 '<div class="card-top">' +
@@ -3925,9 +4360,12 @@
                 (resumo ? '<p class="resumo" style="margin:0">' + esc(semTravessao(resumo)) + '</p>' : '') +
                 (ev.local ? '<p class="local" style="margin:0">' + pinSVG + '<span>' + esc(semTravessao(ev.local)) + '</span></p>' : '') +
                 '<div class="card-foot">' +
+                (temSeloUltimo ? '<span class="selo-ultimo">Último fim de semana</span>' : '') +
                 (ev.entrada ? '<span class="entrada' + (ehLivre(ev.entrada) ? ' livre' : '') + '">' + esc(ev.entrada) + '</span>' : '') +
                 (ev.fonte && /^https?:\/\//i.test(ev.fonte) ? '<a class="fonte" href="' + esc(ev.fonte) + '" target="_blank" rel="noopener">Fonte do evento</a>' : '') +
                 (linkCartao ? '<span class="card-infos">infos e ingressos <span aria-hidden="true">↗</span></span>' : '') +
+                (ocsCal.length ? '<button type="button" class="card-acao" data-cal="' + acaoIdx + '">Adicionar ao calendário</button>' : '') +
+                '<button type="button" class="card-acao" data-share-ev="' + acaoIdx + '">Compartilhar</button>' +
                 '</div>' + (cartaz ? '</div>' : '') +
                 (linkCartao ? '<a class="card-link" href="' + esc(linkCartao) + '" target="_blank" rel="noopener" aria-label="Mais informações sobre ' + esc(semTravessao(ev.evento)) + '"></a>' : '') + '</article>';
             });
@@ -3958,10 +4396,14 @@
           var dowHoje = diaDaSemanaNumero(hojeNum);
           var sabNum = dowHoje === 0 ? somarDiasNumero(hojeNum, -1) : somarDiasNumero(hojeNum, 6 - dowHoje);
           var domNum = somarDiasNumero(sabNum, 1);
+          /* a sexta da semana corrente e o mapa de ocorrências de
+             cada evento, pro selo "último fim de semana" */
+          var sexNum = somarDiasNumero(sabNum, -1);
+          var ocorrencias = ocorrenciasPorEvento(agora);
           /* sem filtro ativo, o horizonte manda: a lista abre na
              semana atual e o resto espera o "Mostrar mais dias";
              com filtro, tudo o que casa aparece, como sempre */
-          var filtrando = filtroAtual !== "Todas" || !!filtroEspecial || !!buscaAtual;
+          var filtrando = filtroAtual !== "Todas" || !!filtroEspecial || !!buscaAtual || !!localAtual;
           if (horizonteAgenda === null) horizonteAgenda = domNum;
           var temMaisDias = false;
           var exibidos = 0;
@@ -4211,6 +4653,69 @@
         if (buscaEl) buscaEl.addEventListener("input", function () {
           buscaAtual = normTxt(buscaEl.value);
           renderAgenda();
+        });
+
+        /* filtro por local: trocar a casa refiltra a lista,
+           combinando com a busca e com o recorte ativo */
+        var localSelEl = document.getElementById("filtro-local");
+        if (localSelEl) localSelEl.addEventListener("change", function () {
+          localAtual = localSelEl.value;
+          renderAgenda();
+        });
+
+        /* compartilhar um evento específico (decisão dela,
+           14/12/2026): a folha nativa do aparelho com o texto
+           curto do evento; sem ela, copia o texto e avisa na tela,
+           no mesmo espírito do compartilhar da agenda */
+        function compartilharEvento(acao, botao) {
+          if (navigator.share) {
+            navigator.share({ text: acao.texto }).catch(function () {});
+            return;
+          }
+          function mostrarOk() {
+            var ok = document.getElementById("share-ok-evento");
+            if (ok) ok.hidden = false;
+            if (botao) {
+              var original = botao.textContent;
+              botao.textContent = "Copiado!";
+              setTimeout(function () { botao.textContent = original; }, 2000);
+            }
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(acao.texto).then(mostrarOk, mostrarOk);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = acao.texto;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "absolute";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+            mostrarOk();
+          }
+        }
+
+        /* os cliques nas ações dos cartões: baixar o .ics do evento
+           e compartilhar o evento — os botões ficam por cima do
+           link do cartão inteiro, então o toque neles não abre o
+           evento, que nem no link "Fonte do evento" */
+        listaEl.addEventListener("click", function (e) {
+          var alvo = e.target && e.target.closest ? e.target : null;
+          if (!alvo) return;
+          var bCal = alvo.closest("[data-cal]");
+          if (bCal) {
+            var acaoCal = acoesCartao[parseInt(bCal.getAttribute("data-cal"), 10)];
+            if (acaoCal && acaoCal.ocs.length) baixarICS(acaoCal.titulo, montarICS(acaoCal.titulo, acaoCal.local, acaoCal.ocs));
+            return;
+          }
+          var bShare = alvo.closest("[data-share-ev]");
+          if (bShare) {
+            var acaoShare = acoesCartao[parseInt(bShare.getAttribute("data-share-ev"), 10)];
+            if (acaoShare) compartilharEvento(acaoShare, bShare);
+            return;
+          }
         });
 
         /* a agenda nasce montada com o retrato embutido e atualiza
