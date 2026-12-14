@@ -1472,7 +1472,8 @@
       }
       .btn-copiar:hover { background: var(--surface-2); }
       .sim-vazio { padding: 0 22px 4px; color: var(--ink-soft); }
-      .condicoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+      .condicoes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 18px; }
+      .condicoes .condicoes-combos { grid-column: 1 / -1; }
       .condicoes div { border-top: 3px solid var(--accent); padding-top: 10px; }
       .condicoes b { display: block; }
       .condicoes p { margin: 3px 0 0; color: var(--ink-soft); font-size: .93rem; }
@@ -2626,7 +2627,7 @@
               </button>
               <div class="desejo-case" id="case-pacote" role="region" aria-labelledby="chamada-pacote" hidden>
                 <p class="desejo-case-rotulo">O pacote · Cobertura completa</p>
-                <p class="desejo-texto">É tudo junto no mesmo projeto: os reels de divulgação antes, a cobertura no dia contigo de story maker, com os stories feitos por mim durante o espetáculo, as entrevistas e os reels depois que a cortina fecha. Tu fica com a temporada inteira contada, sem precisar te preocupar com conteúdo no meio da correria.</p>
+                <p class="desejo-texto">É tudo junto no mesmo projeto: os reels de divulgação antes, a cobertura no dia no meu perfil, o @blogueiracultural, com os stories feitos por mim durante o espetáculo e o projeto marcado pra repostar, as entrevistas e os reels depois que a cortina fecha. Tu fica com a temporada inteira contada, sem precisar te preocupar com conteúdo no meio da correria.</p>
                 <div class="desejo-precos" aria-label="Valores do Pacote Cobertura Completa">
                   <span class="preco"><small>Subsidiado</small><b>R$ 650</b></span>
                   <span class="preco"><small>Independente</small><b>R$ 450</b></span>
@@ -2646,9 +2647,11 @@
         </div>
 
         <div class="condicoes">
-          <div><b>Pagamento em 2x</b><p>50% de sinal na aprovação da proposta e reserva de agenda, e 50% na entrega final.</p></div>
-          <div><b>Entrega em até 48h</b><p>Conteúdos entregues em até 48h depois da captação.</p></div>
-          <div><b>Combos sob consulta</b><p>Temporadas, festivais e projetos sob medida têm valores combinados caso a caso.</p></div>
+          <div><b>Antes</b><p>Pagamento em 2x: 50% na aprovação e na reserva da data, 50% na entrega final.</p></div>
+          <div><b>Divulgação</b><p>Reels entregues em até 48h depois da captação. Pra sair antes da estreia, a captação é combinada com antecedência.</p></div>
+          <div><b>No dia</b><p>Cobertura no dia, no meu perfil: stories durante o espetáculo, com o projeto marcado pra repostar.</p></div>
+          <div><b>Depois</b><p>Entrevistas e reels pós-evento em até 48h depois da captação. Em temporada, a entrega final é a da última data combinada.</p></div>
+          <div class="condicoes-combos"><p>Combos de divulgação sob consulta: várias datas ou temporada, valores caso a caso.</p></div>
         </div>
 
         <div class="cobertura-faixa">
