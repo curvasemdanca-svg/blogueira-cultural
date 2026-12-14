@@ -134,7 +134,7 @@
         box-shadow: 0 8px 22px rgba(18,18,16,.16);
       }
       .abas button {
-        flex: 1 1 0; min-width: 0; font: inherit; font-weight: 800; font-size: 1.02rem;
+        flex: 1 1 0; min-width: 0; overflow: hidden; font: inherit; font-weight: 800; font-size: 1.02rem;
         cursor: pointer; border: none; background: transparent; color: var(--ink);
         border-radius: 999px; padding: 12px 14px; min-height: 52px; white-space: nowrap;
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -179,15 +179,17 @@
       section, .form-revelavel, .mk-abertura { scroll-margin-top: 96px; }
       @media (max-width: 560px) {
         /* no celular a barra segue numa linha só: a fonte e o respiro
-           encolhem até os três nomes inteiros caberem lado a lado,
-           cada um com o seu pontinho de cor; as larguras se repartem
-           na proporção do tamanho de cada nome — "ENVIAR MEU EVENTO",
-           o mais comprido, ganha um tiquinho a mais de espaço */
+           encolhem, cada porta ocupa um segmento de largura IGUAL
+           (flex 1 1 0, sem uma encolher sobre a outra) e, até 480px,
+           valem os nomes curtos (bloco mais abaixo) — com os nomes
+           inteiros, os rótulos passavam da largura do segmento e,
+           sem corte no botão, vazavam por cima das portas vizinhas
+           (conserto de 14/12/2026, a partir do print dela) */
         .abas { margin-top: 12px; gap: 3px; padding: 4px; }
         .abas button { font-size: .72rem; padding: 10px 5px; min-height: 48px; white-space: nowrap; letter-spacing: 0; gap: 5px; }
-        .abas button[data-aba-pagina="agenda"] { flex: 31 1 0; }
-        .abas button[data-aba-pagina="enviar-evento"] { flex: 33 1 0; }
-        .abas button[data-aba-pagina="midia-kit"] { flex: 30 1 0; }
+        .abas button[data-aba-pagina="agenda"] { flex: 1 1 0; }
+        .abas button[data-aba-pagina="enviar-evento"] { flex: 1 1 0; }
+        .abas button[data-aba-pagina="midia-kit"] { flex: 1 1 0; }
         .abas button::before { width: 6px; height: 6px; }
         /* a etiquetinha aberta respira menos no celular, pra o nome
            inteiro seguir cabendo na linha única */
@@ -210,23 +212,40 @@
 
 
       /* nome curto da porta: escondido por padrão; quem usa é a
-         faixa de telas bem pequenas (≤340px), mais abaixo */
+         faixa de celular (≤480px), mais abaixo */
       .aba-rotulo-curto { display: none; border-radius: 999px; transition: background .15s ease, color .15s ease, padding .15s ease; }
-      @media (max-width: 340px) {
-        /* decisão dela: em tela bem pequena, os nomes das portas
-           ENCURTAM — AGENDA · ENVIAR EVENTO · TRABALHE COMIGO —
-           em vez de espremer a fonte dos nomes inteiros */
+      @media (max-width: 480px) {
+        /* decisão dela, ampliada no conserto de 14/12/2026: no celular
+           os nomes das portas ENCURTAM — AGENDA · ENVIAR EVENTO ·
+           TRABALHE COMIGO — em vez de espremer os nomes inteiros.
+           O corte era 340px e os celulares comuns (360–430px)
+           ficavam com os nomes inteiros vazando um por cima do
+           outro. Nesta faixa a barra também aperta a fonte, o
+           respiro e a etiquetinha, pra cada nome caber inteiro
+           dentro do seu segmento, com folga */
+        .abas { gap: 3px; padding: 4px; }
+        .abas button { font-size: .62rem; padding: 10px 2px; gap: 4px; letter-spacing: -.02em; }
+        .abas button::before { width: 5px; height: 5px; }
         .abas button .aba-rotulo { display: none; }
         .abas button .aba-rotulo-curto { display: inline-block; }
-        .abas button[aria-selected="true"] .aba-rotulo-curto { color: var(--creme); padding: 3px 6px; white-space: nowrap; }
+        .abas button[aria-selected="true"] .aba-rotulo-curto { color: var(--creme); padding: 3px 5px; white-space: nowrap; }
         .abas button[aria-selected="true"][data-aba-pagina="agenda"] .aba-rotulo-curto { background: var(--bordo); }
         .abas button[aria-selected="true"][data-aba-pagina="enviar-evento"] .aba-rotulo-curto { background: var(--azul-tag); }
         .abas button[aria-selected="true"][data-aba-pagina="midia-kit"] .aba-rotulo-curto { background: var(--rosa-tag); }
       }
-      @media (max-width: 340px) and (prefers-color-scheme: dark) {
+      @media (max-width: 480px) and (prefers-color-scheme: dark) {
         .abas button[aria-selected="true"][data-aba-pagina="agenda"] .aba-rotulo-curto { background: #8A362C; }
         .abas button[aria-selected="true"][data-aba-pagina="enviar-evento"] .aba-rotulo-curto { background: #51648F; }
         .abas button[aria-selected="true"][data-aba-pagina="midia-kit"] .aba-rotulo-curto { background: #AC5B71; }
+      }
+      @media (max-width: 400px) {
+        /* faixa dos celulares comuns (360–400px): mais um degrau de
+           aperto na fonte e na etiquetinha, pra o nome curto mais
+           comprido (TRABALHE COMIGO) caber folgado no segmento */
+        .abas { gap: 2px; }
+        .abas button { font-size: .57rem; gap: 3px; letter-spacing: -.03em; }
+        .abas button::before { width: 4px; height: 4px; }
+        .abas button[aria-selected="true"] .aba-rotulo-curto { padding: 3px 4px; }
       }
 
       /* ---------- hero ---------- */
@@ -2151,9 +2170,20 @@
         .hero-arroba { font-size: .62rem; letter-spacing: .02em; }
         .hero-marca img { width: 20px; }
         .hero-foto { width: 100px; }
-        .abas button { font-size: .56rem; padding: 10px 1px; gap: 2px; letter-spacing: -.03em; }
+        .abas button { font-size: .55rem; padding: 10px 1px; gap: 2px; letter-spacing: -.03em; }
         .abas button::before { width: 4px; height: 4px; }
-        .abas button[aria-selected="true"] .aba-rotulo { padding: 3px 4px; }
+        .abas button[aria-selected="true"] .aba-rotulo,
+        .abas button[aria-selected="true"] .aba-rotulo-curto { padding: 3px 4px; }
+      }
+      /* conserto de 14/12/2026: na faixa mais estreita (≤349px) a
+         fonte da barra aperta o último degrau, pra TRABALHE COMIGO
+         caber inteiro dentro do segmento dele, sem vazar por cima
+         das vizinhas e sem cortar na borda */
+      @media (max-width: 349px) {
+        .abas { gap: 2px; padding: 3px; }
+        .abas button { font-size: .48rem; letter-spacing: -.04em; gap: 2px; padding: 10px 1px; }
+        .abas button::before { width: 4px; height: 4px; }
+        .abas button[aria-selected="true"] .aba-rotulo-curto { padding: 3px 3px; }
       }
     </style>
   </head>
@@ -3574,7 +3604,10 @@
           { d: "19/12", t: ["submarino jam"], img: "assets/img-166.webp" },
           { d: "16/1", t: ["mulheres de plastico"], img: "assets/img-167.webp" },
           { d: "26/1", t: ["khalo"], img: "assets/img-168.webp" },
-          { d: "15/12", t: ["terca lirica"], img: "assets/img-169.webp" }
+          { d: "15/12", t: ["terca lirica"], img: "assets/img-169.webp" },
+          { d: "19/12", t: ["superguidis"], img: "assets/img-170.webp" },
+          { d: "17/12", t: ["fabao"], img: "assets/img-171.webp" },
+          { d: "18/12", t: ["izmalia"], img: "assets/img-172.webp" }
         ];
         function cartazDe(ev) {
           var titulo = String(ev.evento || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
