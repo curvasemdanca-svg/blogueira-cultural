@@ -2109,8 +2109,6 @@
       /* setinha discreta no canto do cartão clicável (no lugar do
          botão "Mais informações") */
       .card-seta { margin-left: auto; flex: none; color: var(--ink-soft); font-size: 1rem; line-height: 1; padding: 4px 2px; }
-      /* botão tentar de novo da cópia salva */
-      .agenda-retry { font: inherit; font-weight: 800; font-size: .85rem; background: var(--creme); color: var(--verde-mata); border: none; padding: 7px 14px; border-radius: 999px; cursor: pointer; flex: none; }
       /* esqueleto enquanto a agenda atualiza */
       .skel { display: flex; flex-direction: column; gap: 12px; }
       .skel-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
@@ -2214,7 +2212,6 @@
       <section id="agenda" aria-label="Agenda da semana">
         <div class="agenda-destaque">
           <p id="agenda-destaque-texto"><strong>Tudo da semana, numa lista só:</strong> todos os eventos de Porto Alegre, dia a dia. É seleção minha: só autoral, independente e artístico, e eu confiro cada evento antes de ele entrar.</p>
-          <button type="button" class="agenda-retry" id="agenda-retry" hidden>Tentar de novo</button>
         </div>
         <div class="filtros" role="group" aria-label="Filtrar a agenda" id="filtros"></div>
         <div class="filtros filtros-mais" role="group" aria-label="Mais filtros da agenda" id="filtros-mais" hidden></div>
@@ -3648,29 +3645,24 @@
            por ela em 14/12/2026): a contagem mora só na faixa do
            herói; a data da agenda salva mora só na pílula discreta
            junto dos filtros; o destaque guarda só a frase de
-           curadoria, igual nos dois modos; e o botão "Tentar de
-           novo" só aparece quando a busca ao vivo falha de verdade
-           (modo "salvo"), nunca com a agenda carregada */
-        var ESQUELETO = '<div class="skel" aria-hidden="true"><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div><div class="skel-card"><span class="skel-linha w40"></span><span class="skel-linha w85"></span><span class="skel-linha w60"></span></div></div>';
+           curadoria, igual nos dois modos; e NÃO existe botão de
+           "tentar de novo": se a busca ao vivo falha, fica o retrato
+           salvo com o aviso discreto da pílula, e pronto */
         function pintarResumo(modo) {
           var n = eventos.length;
           var plural = n === 1 ? " evento" : " eventos";
           /* a contagem aparece UMA vez só: na faixa do herói */
           if (faixaEl) faixaEl.textContent = n + plural + " esta semana";
-          var retryEl = document.getElementById("agenda-retry");
           if (modo === "vivo") {
             statusEl.textContent = "Conferidos por mim, atualizados toda semana.";
             if (freshEl) { freshEl.textContent = "atualizado em " + formatarDataBR(new Date()); freshEl.classList.remove("fallback"); freshEl.hidden = false; }
-            if (retryEl) retryEl.hidden = true;
           } else if (modo === "salvo") {
             statusEl.textContent = "Mostrando a cópia salva da agenda.";
             /* a data da agenda salva aparece UMA vez só: nesta pílula */
             if (freshEl) { freshEl.textContent = "Agenda salva de " + RETRATO_DATA; freshEl.classList.add("fallback"); freshEl.hidden = false; }
-            if (retryEl) retryEl.hidden = false;
           } else {
             statusEl.textContent = "Conferindo a versão mais nova…";
             if (freshEl) freshEl.hidden = true;
-            if (retryEl) retryEl.hidden = true;
           }
         }
 
@@ -3730,17 +3722,6 @@
               }
             })
             .then(function () { if (timer) clearTimeout(timer); });
-        }
-
-        /* botão "Tentar de novo" da cópia salva: mostra o esqueleto
-           e refaz a busca */
-        var retryBtnEl = document.getElementById("agenda-retry");
-        if (retryBtnEl) {
-          retryBtnEl.addEventListener("click", function () {
-            listaEl.innerHTML = ESQUELETO;
-            pintarResumo("retrato");
-            buscarAoVivo();
-          });
         }
 
         /* ---------- atalhos de intenção ----------
