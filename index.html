@@ -14,7 +14,12 @@
     <meta name="twitter:title" content="Blogueira Cultural | Agenda cultural de Porto Alegre" />
     <meta name="twitter:description" content="Link da bio do @blogueiracultural: a agenda cultural da semana em Porto Alegre, quem é a Rafa Machado, como divulgar teu espetáculo e o mídia kit para parcerias e marcas." />
     <meta name="twitter:image" content="https://curvasemdanca-svg.github.io/blogueira-cultural/og.jpg" />
-    <link rel="icon" type="image/webp" href="assets/img-001.webp" />
+    <!-- Favicon adaptável (decisão dela, 14/12/2026): símbolo VERDE no tema
+         claro do navegador, símbolo em CREME no tema escuro, os dois sem
+         fundo; quem não suporta a media query fica com o verde padrão -->
+    <link rel="icon" type="image/png" href="assets/favicon-verde.png" />
+    <link rel="icon" type="image/png" media="(prefers-color-scheme: light)" href="assets/favicon-verde.png" />
+    <link rel="icon" type="image/png" media="(prefers-color-scheme: dark)" href="assets/favicon-creme.png" />
     <title>Blogueira Cultural | Agenda cultural de Porto Alegre</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2255,6 +2260,15 @@
   <body>
     <!-- Página do link da bio da Blogueira Cultural · NO AR · fonte de trabalho em v2-proposta/ajustes-usuario (rodada 4 de UX aplicada em 14/12/2026) -->
     <div class="wrap">
+
+      <!-- SEM JAVASCRIPT (decisão dela, 14/12/2026): este aviso só aparece
+           com o script desligado, quando a agenda e os formulários não
+           carregam; no uso normal ele é invisível -->
+      <noscript>
+        <div style="background:#22391F;color:#F3EBD9;font-family:Montserrat,system-ui,sans-serif;font-size:.85rem;font-weight:600;line-height:1.5;text-align:center;padding:14px 18px;border-radius:14px;margin:14px 0;">
+          Sem JavaScript a agenda não carrega por aqui. A agenda completa tá no link <a href="https://is.gd/blogueiracultural" style="color:#F3EBD9;text-decoration:underline;">is.gd/blogueiracultural</a>, e os formulários de envio precisam do JavaScript ligado.
+        </div>
+      </noscript>
 
       <!-- AS TRÊS PORTAS — navegação principal, sticky no topo:
            quem chega vê de cara por onde entrar e a barrinha
