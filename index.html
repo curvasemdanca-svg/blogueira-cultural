@@ -610,6 +610,12 @@
         .filtros { gap: 5px; }
         .filtro { padding: 6px 4px; font-size: .78rem; letter-spacing: -.01em; }
       }
+      /* a primeira seção do painel da agenda encosta no hero: sem
+         esta regra ela herdava os 64px genéricos de section e abria
+         um vão branco grande entre a faixa do hero e o destaque
+         (apontado por ela em 14/12/2026); 24px é o ritmo dos demais
+         blocos da página */
+      #painel-agenda > section { margin-top: 24px; }
       .agenda-status { font-size: .9rem; color: var(--ink-soft); margin: 10px 0 20px; min-height: 1.4em; }
       /* faixa de destaque da agenda completa, com a contagem real da semana */
       .agenda-destaque {
@@ -2203,7 +2209,6 @@
           <div class="hero-agenda-in">
             <b>Agenda da semana</b>
             <span id="agenda-faixa" role="status">Carregando a agenda da semana…</span>
-            <a href="#agenda">Ver a agenda completa</a>
           </div>
         </div>
       </header>
@@ -3367,9 +3372,16 @@
           { d: "12/12", t: ["ainda troia"], img: NC2 },
           { d: "12/12", t: ["anfibios"], img: NC4 },
           { d: "13/12", t: ["antes do silencio"], img: NC5 },
-          { d: "16/12", t: ["feira mosaico"], img: NC18 },
-          { d: "16/12", t: ["encanto"], img: NC36 },
-          { d: "16/12", t: ["valeria barcellos"], img: NC38 },
+          { d: "16/12", t: ["feira mosaico"], img: "assets/img-134.webp" },
+          { d: "16/12", t: ["encanto"], img: "assets/img-136.webp" },
+          { d: "16/12", t: ["valeria barcellos"], img: "assets/img-135.webp" },
+          /* troca de 14/12/2026: os três usavam ilustrações genéricas
+             da leva antiga (NC18 = img-038, NC36 = img-056,
+             NC38 = img-058), apontadas por ela; Feira Mosaico e
+             Valéria Barcellos ganharam a arte oficial dos posts de
+             divulgação (img-134 e img-135) e o EnCanto, sem post
+             oficial de divulgação, entrou pela exceção da arte
+             construída na identidade da Blogueira (img-136) */
           /* leva de 14/12/2026: fotos oficiais da semana 14–20/12 que
              já estavam no acervo (capturas dos posts oficiais e
              og:images das páginas oficiais, registradas em
@@ -3418,7 +3430,21 @@
           { d: "19/12", t: ["feira mosaico", "casa vasco"], img: "assets/img-120.webp" },
           { d: "16/12", t: ["banco nao da bom dia"], img: "assets/img-122.webp" },
           { d: "16/12", t: ["quarta nobre"], img: "assets/img-123.webp" },
-          { d: "14/12", t: ["segundas malucas"], img: "assets/img-124.webp" }
+          { d: "14/12", t: ["segundas malucas"], img: "assets/img-124.webp" },
+          /* 2ª leva de 14/12/2026: artes oficiais capturadas dos
+             posts/reels oficiais no Instagram, registradas em
+             fontes-fotos-eventos.md. O mesmo cartaz da Schola
+             Cantorum (img-125) cobre o Auto de Natal de 16/12 e o
+             II Concerto Espiritual de 20/12. O img-126 (Fabão e
+             Izmália) ficou de fora: a capa capturada é a agenda
+             geral do Cais, não a arte do evento */
+          { d: "16/12", t: ["auto de natal"], img: "assets/img-125.webp" },
+          { d: "20/12", t: ["concerto espiritual"], img: "assets/img-125.webp" },
+          { d: "20/12", t: ["bambas"], img: "assets/img-127.webp" },
+          { d: "17/12", t: ["leo henkin"], img: "assets/img-128.webp" },
+          { d: "19/12", t: ["gastao villeroy"], img: "assets/img-129.webp" },
+          { d: "16/12", t: ["transfiguracao"], img: "assets/img-131.webp" },
+          { d: "18/12", t: ["encruzilhadas"], img: "assets/img-133.webp" }
         ];
         function cartazDe(ev) {
           var titulo = String(ev.evento || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
