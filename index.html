@@ -4320,6 +4320,16 @@
           });
           var agora = agoraPortoAlegre();
           var hojeNum = numeroData(agora.ano, agora.mes, agora.dia);
+          /* os dias entram SEMPRE em ordem cronológica, hoje
+             primeiro entre os atuais: a ordem de chegada dos
+             dados (planilha/retrato) não manda na lista */
+          grupos.sort(function (a, b) {
+            var ia = intervaloDoGrupo(a, agora), ib = intervaloDoGrupo(b, agora);
+            var na = ia ? ia.inicio : 0, nb = ib ? ib.inicio : 0;
+            if (na !== nb) return na - nb;
+            var fa = ia ? ia.fim : 0, fb = ib ? ib.fim : 0;
+            return fa - fb;
+          });
           /* monta o HTML de um grupo de dia e diz se ele já passou.
              Dia encerrado é o que tem o FIM do intervalo efetivo (a
              data, ou o último dia da faixa) anterior a hoje em Porto
