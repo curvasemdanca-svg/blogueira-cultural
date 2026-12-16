@@ -888,6 +888,20 @@
       }
       .card-acao:hover { color: var(--verde-mata); }
       .card-acao:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      /* ações do cartão como ÍCONES (pedido dela, 15/12/2026):
+         calendário e compartilhar só com o glifo, sem o texto,
+         na mesma cor discreta; nome acessível no aria-label */
+      .card-acao-icone {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 38px; height: 38px; padding: 0;
+        text-decoration: none;
+      }
+      .card-acao-icone svg { width: 21px; height: 21px; display: block; }
+      .card-acoes-icones { display: inline-flex; align-items: center; gap: 2px; }
+      /* infos e ícones na MESMA linha (ajuste dela, 15/12/2026):
+         o grupo anda junto no rodapé, empurrado pra direita */
+      .card-linha-infos { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+      .card-linha-infos .card-infos { margin-left: 0; }
       /* aviso discreto do compartilhar por cópia, no mesmo espírito
          do "Link copiado!" do fecho da agenda */
       .share-ok-lista { margin: 12px 0 0; font-weight: 700; font-size: .9rem; color: var(--verde-mata); text-align: center; }
@@ -3735,6 +3749,8 @@
         }
 
         var pinSVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>';
+        var icoCalendario = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12.5v6M9 15.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+        var icoCompartilhar = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11.5M7.5 6.5L12 2l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12.5V19a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 19v-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
         /* mini calendário do dia: lê "07/12" ou "07 a 13/12" e devolve
            o dia inicial e o mês abreviado pro quadradinho bordô; se a
@@ -4422,9 +4438,12 @@
                 (temSeloUltimo ? '<span class="selo-ultimo">Último fim de semana</span>' : '') +
                 (ev.entrada ? '<span class="entrada' + (ehLivre(ev.entrada) ? ' livre' : '') + '">' + esc(ev.entrada) + '</span>' : '') +
                 (ev.fonte && /^https?:\/\//i.test(ev.fonte) ? '<a class="fonte" href="' + esc(ev.fonte) + '" target="_blank" rel="noopener">Fonte do evento</a>' : '') +
+                '<span class="card-linha-infos">' +
                 (linkCartao ? '<span class="card-infos">infos e ingressos <span aria-hidden="true">↗</span></span>' : '') +
-                (ocsCal.length ? '<button type="button" class="card-acao" data-cal="' + acaoIdx + '">Adicionar ao calendário</button>' : '') +
-                '<button type="button" class="card-acao" data-share-ev="' + acaoIdx + '">Compartilhar</button>' +
+                '<span class="card-acoes-icones">' +
+                (ocsCal.length ? '<button type="button" class="card-acao card-acao-icone" data-cal="' + acaoIdx + '" aria-label="Adicionar ao calendário" title="Adicionar ao calendário">' + icoCalendario + '</button>' : '') +
+                '<button type="button" class="card-acao card-acao-icone" data-share-ev="' + acaoIdx + '" aria-label="Compartilhar" title="Compartilhar">' + icoCompartilhar + '</button>' +
+                '</span></span>' +
                 '</div>' + (cartaz ? '</div>' : '') +
                 (linkCartao ? '<a class="card-link" href="' + esc(linkCartao) + '" target="_blank" rel="noopener" aria-label="Mais informações sobre ' + esc(semTravessao(ev.evento)) + '"></a>' : '') + '</article>';
             });
